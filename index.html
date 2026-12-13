@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>2027 후쿠오카 가족여행 3박 4일 GIS 일정표</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --sub: #475569;
+      --muted: #64748b;
+
+      --d1: #2563eb; --d1-bg: #eff6ff;
+      --d2: #059669; --d2-bg: #ecfdf5;
+      --d3: #d97706; --d3-bg: #fffbeb;
+      --d4: #e11d48; --d4-bg: #fff1f2;
+      --hotel: #7c3aed; --hotel-bg: #f5f3ff;
+
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    .inapp-banner {
+      display: none;
+      background: #fef3c7;
+      border-bottom: 1px solid #fcd34d;
+      color: #92400e;
+      padding: 8px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .inapp-banner.show { display: block; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1200;
+      background: rgba(255, 255, 255, 0.97);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-top {
+      height: 46px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .badge {
+      background: #0f172a;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .title-group h1 {
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-mini {
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .btn-mini.primary {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+
+    .day-bar {
+      height: 40px;
+      padding: 0 12px 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .day-bar::-webkit-scrollbar { display: none; }
+
+    .day-pill-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--sub);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-family: inherit;
+    }
+
+    .day-pill-btn.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 86px);
+      height: calc(100dvh - 86px);
+      position: relative;
+    }
+
+    .map-section {
+      position: relative;
+      width: 100%;
+      height: 42vh;
+      height: 42dvh;
+      min-height: 250px;
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--border);
+      background: #e2e8f0;
+      transition: height 0.25s ease;
+    }
+
+    body.mode-map .map-section { height: calc(100vh - 134px); height: calc(100dvh - 134px); }
+    body.mode-map .list-section { display: none; }
+    body.mode-list .map-section { height: 0; min-height: 0; overflow: hidden; border: none; }
+    body.mode-list .list-section { height: calc(100vh - 134px); height: calc(100dvh - 134px); }
+
+    #mainMap { width: 100%; height: 100%; z-index: 1; }
+
+    .vector-gis-box {
+      display: none;
+      width: 100%;
+      height: 100%;
+      background: #eef4fa;
+      position: relative;
+      overflow: hidden;
+    }
+    .vector-gis-box.active { display: block; }
+    .vector-gis-box svg { width: 100%; height: 100%; display: block; }
+
+    .map-tools {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 800;
+      display: flex;
+      gap: 6px;
+    }
+
+    .map-chip {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(15,23,42,0.12);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .map-legend-bar {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      z-index: 800;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.08);
+    }
+
+    .gis-wrap {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gis-pulse {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .gis-wrap.active .gis-pulse,
+    .gis-wrap:hover .gis-pulse {
+      opacity: 0.55;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(2.1); opacity: 0; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    .gis-pin {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.3);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 2;
+    }
+
+    .gis-wrap.active .gis-pin,
+    .gis-wrap:hover .gis-pin {
+      transform: scale(1.28) translateY(-3px);
+    }
+
+    .list-section {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px calc(76px + var(--safe-bottom));
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .share-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .share-banner-text {
+      font-size: 11.5px;
+      color: #1e3a8a;
+      line-height: 1.4;
+    }
+    .share-banner-text strong { display: block; font-size: 12px; }
+
+    .hotel-card {
+      background: var(--hotel-bg);
+      border: 1px solid #ddd6fe;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .hotel-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .hotel-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--hotel);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .hotel-meta { min-width: 0; }
+    .hotel-meta strong {
+      display: block;
+      font-size: 12.5px;
+      color: #4c1d95;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hotel-meta span {
+      display: block;
+      font-size: 11px;
+      color: #6d28d9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .day-heading {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 14px 0 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .day-tag {
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+      transition: border-color 0.2s, background 0.2s;
+      cursor: pointer;
+    }
+
+    .card.walk-card {
+      background: #f8fafc;
+      border-style: dashed;
+    }
+
+    .card.selected {
+      border-width: 2px;
+      border-color: #0f172a;
+      background: #f8fafc;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .card-time-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .seq-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .time-txt {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--sub);
+    }
+
+    .meal-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .gmap-pill {
+      background: #0f172a;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: none;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: var(--sub);
+      line-height: 1.45;
+      margin-bottom: 7px;
+    }
+
+    .alt-box {
+      font-size: 11px;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 6px 8px;
+      border-radius: 7px;
+      margin-bottom: 7px;
+      line-height: 1.4;
+    }
+
+    .rsv-row {
+      margin-bottom: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .rsv-btn {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .sns-box {
+      background: #fdf4ff;
+      border: 1px solid #f5d0fe;
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+
+    .sns-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .sns-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #86198f;
+    }
+
+    .sns-summary {
+      font-size: 11px;
+      color: #701a75;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .sns-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .sns-btn {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid #e9d5ff;
+      background: #ffffff;
+      color: #3b0764;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      text-decoration: none;
+      font-family: inherit;
+    }
+
+    .sns-btn.yt { border-color: #fecaca; color: #b91c1c; background: #fef2f2; }
+    .sns-btn.ig { border-color: #fbcfe8; color: #be185d; background: #fdf2f8; }
+    .sns-btn.th { border-color: #cbd5e1; color: #0f172a; background: #f8fafc; }
+    .sns-btn.nv { border-color: #bbf7d0; color: #15803d; background: #f0fdf4; }
+
+    .overview-section {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border);
+    }
+
+    .overview-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .overview-sub {
+      font-size: 11.5px;
+      color: var(--sub);
+      margin-bottom: 10px;
+    }
+
+    #overviewMap {
+      width: 100%;
+      height: 300px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      z-index: 1;
+      background: #e2e8f0;
+    }
+
+    .dir-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dir-info { min-width: 0; }
+    .dir-info strong {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dir-info span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 1300;
+      background: rgba(15, 23, 42, 0.96);
+      padding: 7px 10px calc(7px + var(--safe-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 6px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 7px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 1400;
+      display: none;
+    }
+    .sheet-backdrop.open { display: block; }
+
+    .bottom-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1500;
+      background: #fff;
+      border-radius: 18px 18px 0 0;
+      padding: 14px 16px calc(18px + var(--safe-bottom));
+      max-height: 78vh;
+      max-height: 78dvh;
+      overflow-y: auto;
+      transform: translateY(105%);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 -10px 30px rgba(15,23,42,0.2);
+    }
+
+    .bottom-sheet.open { transform: translateY(0); }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 99px;
+      background: #cbd5e1;
+      margin: 0 auto 10px;
+    }
+
+    .sheet-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .sheet-cta {
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+      font-family: inherit;
+    }
+
+    .sheet-cta.dark { background: #0f172a; color: #fff; }
+    .sheet-cta.blue { background: #2563eb; color: #fff; }
+
+    @media (min-width: 900px) {
+      .workspace {
+        flex-direction: row;
+        height: calc(100vh - 86px);
+      }
+      .map-section {
+        width: 55%;
+        height: 100%;
+        border-bottom: none;
+        border-right: 1px solid var(--border);
+      }
+      .list-section {
+        width: 45%;
+        height: 100%;
+        padding-bottom: 24px;
+      }
+      .bottom-bar { display: none; }
+      .bottom-sheet {
+        max-width: 460px;
+        left: auto;
+        right: 20px;
+        bottom: 20px;
+        border-radius: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="inapp-banner" id="inappBanner">
+    ⚠️ 카카오톡/인앱 미리보기에서는 보안 정책으로 지도와 외부 링크가 제한될 수 있습니다.<br/>
+    우측 상단 또는 하단 <strong>[⋮ / 공유] → [다른 브라우저(크롬/사파리)로 열기]</strong>를 눌러주세요!
+  </div>
+
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <span class="badge">3박 4일 GIS</span>
+        <h1>2027 후쿠오카 가족여행 (1/2~1/5)</h1>
+      </div>
+      <div class="header-actions">
+        <a class="btn-mini" href="https://share.gemini.google/kmkwlldmCNeS" target="_blank" rel="noopener">🔗 공유원본</a>
+        <button class="btn-mini" onclick="shareGuide()">📤 가족공유</button>
+        <button class="btn-mini primary" onclick="scrollToOverview()">전체지도 ↓</button>
+      </div>
+    </div>
+
+    <div class="day-bar" id="dayBar">
+      <button class="day-pill-btn active" data-day="all">전체 일정</button>
+      <button class="day-pill-btn" data-day="1"><span class="dot" style="background:var(--d1)"></span>1일차 1/2(토)</button>
+      <button class="day-pill-btn" data-day="2"><span class="dot" style="background:var(--d2)"></span>2일차 1/3(일)</button>
+      <button class="day-pill-btn" data-day="3"><span class="dot" style="background:var(--d3)"></span>3일차 1/4(월)</button>
+      <button class="day-pill-btn" data-day="4"><span class="dot" style="background:var(--d4)"></span>4일차 1/5(화)</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <section class="map-section">
+      <div id="mainMap"></div>
+      <div class="vector-gis-box" id="vectorBox"></div>
+      <div class="map-tools">
+        <button class="map-chip" id="toggleVectorBtn" onclick="toggleVectorMode()">🧭 벡터지도</button>
+        <button class="map-chip" onclick="resetMapBounds()">전체보기</button>
+      </div>
+      <div class="map-legend-bar">
+        <span><span class="dot" style="background:var(--d1)"></span> 1일</span>
+        <span><span class="dot" style="background:var(--d2)"></span> 2일</span>
+        <span><span class="dot" style="background:var(--d3)"></span> 3일</span>
+        <span><span class="dot" style="background:var(--d4)"></span> 4일</span>
+        <span><span class="dot" style="background:var(--hotel)"></span> 숙소</span>
+      </div>
+    </section>
+
+    <section class="list-section" id="listSection">
+      <div class="share-banner">
+        <div class="share-banner-text">
+          <strong>👨‍👩‍👧‍👦 2027.01.02(토) 10:10 출발 ~ 01.05(화) 17:20 출국 (4인 가족)</strong>
+          <span>예상 총예산: 약 407만~495만 원 (항공 205만 + 숙박 56,440엔 + 하루 7~8끼 미식·쇼핑)</span>
+        </div>
+        <button class="gmap-pill" onclick="shareGuide()">공유 ↗</button>
+      </div>
+
+      <div class="hotel-card" onclick="openDetail('hotel')">
+        <div class="hotel-left">
+          <div class="hotel-badge">♨</div>
+          <div class="hotel-meta">
+            <strong>[예약확정] APA Hotel &amp; Resort Hakata-Ekihigashi</strong>
+            <span>하카타역 치쿠시구치 도보권 · 매일 밤 대욕장(겐요노유) 휴식</span>
+          </div>
+        </div>
+        <a class="gmap-pill" href="https://www.google.com/maps/search/?api=1&query=APA+Hotel+Resort+Hakata+Ekihigashi" target="_blank" rel="noopener" onclick="event.stopPropagation()">구글맵 ↗</a>
+      </div>
+
+      <div id="timelineList"></div>
+
+      <div class="overview-section" id="overviewSection">
+        <h2 class="overview-title">🗺️ 3박 4일 전체 장소 통합 GIS 맵 &amp; 디렉토리</h2>
+        <p class="overview-sub">숙소 및 1~4일차 모든 식사·간식·산책·예약·대안 코스를 한 지도에서 확인하고 구글맵으로 바로 이동하세요.</p>
+        <div id="overviewMap"></div>
+        <div id="directoryList"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-bar">
+    <button class="mode-btn active" id="modeSplitBtn" onclick="setViewMode('split')">🗺️ 지도+일정 분할</button>
+    <button class="mode-btn" id="modeMapBtn" onclick="setViewMode('map')">📍 지도 크게</button>
+    <button class="mode-btn" id="modeListBtn" onclick="setViewMode('list')">📋 일정만 보기</button>
+  </nav>
+
+  <div class="sheet-backdrop" id="sheetBackdrop" onclick="closeDetail()"></div>
+  <aside class="bottom-sheet" id="detailSheet">
+    <div class="sheet-handle"></div>
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
+      <div>
+        <div id="sMeta" style="font-size:11px; font-weight:800; color:#475569; margin-bottom:2px;"></div>
+        <h3 id="sTitle" style="font-size:16px; font-weight:800; line-height:1.3;"></h3>
+      </div>
+      <button class="btn-mini" onclick="closeDetail()">✕</button>
+    </div>
+    <p id="sDesc" style="font-size:12.5px; color:#334155; line-height:1.5; margin-bottom:8px;"></p>
+    <div id="sRsv" class="rsv-row"></div>
+    <div id="sAlt" class="alt-box"></div>
+    <div id="sSns" class="sns-box"></div>
+    <div class="sheet-actions">
+      <a class="sheet-cta dark" id="sGmapBtn" href="#" target="_blank" rel="noopener">📍 구글맵 위치 ↗</a>
+      <a class="sheet-cta blue" id="sDirBtn" href="#" target="_blank" rel="noopener">🧭 구글맵 길찾기 ↗</a>
+    </div>
+  </aside>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    const DAY_COLORS = {
+      0: '#7c3aed',
+      1: '#2563eb',
+      2: '#059669',
+      3: '#d97706',
+      4: '#e11d48'
+    };
+
+    const HOTEL = {
+      id: 'hotel',
+      day: 0,
+      seq: 'H',
+      time: '체크인 15:00 · 매일 밤 대욕장',
+      tag: '숙소 · 대욕장',
+      title: 'APA Hotel & Resort Hakata-Ekihigashi',
+      lat: 33.58895,
+      lng: 130.42585,
+      desc: '하카타역 치쿠시구치 도보권의 대욕장 특화 호텔입니다. 1/2(토) 10:10 인천 출발 비행기 도착 후 먼저 캐리어를 보관하고, 매일 밤 노천탕·실내 대욕장(겐요노유)에서 여독을 풉니다.',
+      alt: '1층에 원조 모츠나베 라쿠텐지 입점 · 도보 1분 편의점에서 저지 푸딩 등 야식 구매 편리',
+      rsvLinks: [],
+      snsSummary: '스레드·블로그 후기: "치쿠시구치에서 가깝고 새벽 1시까지 대욕장 운영해 쇼핑 후 피로 풀기 최고"',
+      ytUrl: 'https://www.youtube.com/results?search_query=APA+Hotel+Resort+Hakata+Ekihigashi+%ED%9B%84%EA%B5%AC%EC%98%A4%EC%B9%B4',
+      igUrl: 'https://www.instagram.com/explore/tags/%ED%95%98%EC%B9%B4%ED%83%80%EC%95%84%ED%8C%8C%ED%98%B8%ED%85%94/',
+      thUrl: 'https://www.threads.net/search?q=APA%20%ED%95%98%EC%B9%B4%ED%83%80%EC%97%90%ED%82%A4%ED%9E%88%EA%B0%80%EC%8B%9C',
+      nvUrl: 'https://search.naver.com/search.naver?where=blog&query=APA+%ED%98%B8%ED%85%94+%EC%95%A4+%EB%A6%AC%EC%A1%B0%ED%8A%B8+%ED%95%98%EC%B9%B4%ED%83%80%EC%97%90%ED%82%A4%ED%9E%88%EA%B0%80%EC%8B%9C+%EB%8C%80%EC%9A%95%EC%9E%A5',
+      gmap: 'https://www.google.com/maps/search/?api=1&query=APA+Hotel+Resort+Hakata+Ekihigashi'
+    };
+
+    const STOPS = [
+      {
+        id: 'd1-1', day: 1, seq: 1, time: '12:30 ~ 13:50', tag: '🍽️ 1끼 · 스시',
+        title: '스시술집 사시스 KITTE 하카타점 (에비세븐)',
+        lat: 33.5906, lng: 130.4192,
+        desc: '10:10 인천 출발 항공편 도착 및 호텔 짐 보관 직후 즐기는 첫 점심! 굵은 새우 7마리 위에 노른자를 올린 시그니처 에비세븐과 단품 초밥을 즐깁니다.',
+        alt: '예약 불가 매장 · 대안: 카와타로 하카타역점(오징어 활어회 정식) 또는 호텔 1층 원조 모츠나베 라쿠텐지',
+        rsvLinks: [
+          { label: '대안 카와타로 하카타점 예약 ↗', url: 'https://tabelog.com/fukuoka/A4001/A400101/40042833/' }
+        ],
+        snsSummary: '유튜브 2.1만+ 인기 리뷰: "하카타구치 왼쪽 KITTE B1F, 노른자 톡 터뜨려 비벼 먹는 에비세븐(1,188엔) 필수"',
+        ytUrl: 'https://www.youtube.com/watch?v=ZodGWzvhUyc&t=135s',
+        igUrl: 'https://www.instagram.com/explore/tags/%EC%8A%A4%EC%8B%9C%EC%82%AC%EC%B9%B4%EB%B0%94%EC%82%AC%EC%8B%9C%EC%8A%A4/',
+        thUrl: 'https://www.threads.net/search?q=%ED%9B%84%EA%B5%AC%EC%98%A4%EC%B9%B4%20%EC%82%AC%EC%8B%9C%EC%8A%A4%20%EC%9B%A8%EC%9D%B4%ED%8C%85',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%EC%8A%A4%EC%8B%9C%EC%82%AC%EC%B9%B4%EB%B0%94+%EC%82%AC%EC%8B%9C%EC%8A%A4+KITTE+%ED%95%98%EC%B9%B4%ED%83%80',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=%E3%81%99%E3%81%97%E9%85%92%E5%A0%B4%E3%81%95%E3%81%97%E3%81%99+KITTE%E5%8D%9A%E5%A4%9A%E5%BA%97'
+      },
+      {
+        id: 'd1-2', day: 1, seq: 2, time: '14:00 ~ 15:15', tag: '🥪 2끼 · 카페&산책',
+        title: '무츠카도 카페 식빵산도 & 츠바메노모리 옥상정원 산책',
+        lat: 33.5898, lng: 130.4207,
+        desc: '아뮤플라자 5층 무츠카도 카페에서 폭신한 과일·계란 식빵 샌드위치로 2끼를 먹고, 옥상 츠바메노모리 히로바 정원을 걸으며 소화시킵니다.',
+        alt: '산책 후 15:30경 호텔 체크인 및 객실 재정비',
+        rsvLinks: [],
+        snsSummary: '릴스·블로그 인기: "갓 구운 식빵에 계란·생크림 과일산도 조합이 부드럽고 옥상정원 뷰가 아이들과 걷기 좋음"',
+        ytUrl: 'https://www.youtube.com/results?search_query=%EB%AC%B4%EC%B8%A0%EC%B9%B4%EB%8F%84+%EC%B9%B4%ED%8E%98+%ED%95%98%EC%B9%B4%ED%83%80',
+        igUrl: 'https://www.instagram.com/explore/tags/%EB%AC%B4%EC%B8%A0%EC%B9%B4%EB%8F%84/',
+        thUrl: 'https://www.threads.net/search?q=%EB%AC%B4%EC%B8%A0%EC%B9%B4%EB%8F%84%20%ED%95%98%EC%B9%B4%ED%83%80',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%EB%AC%B4%EC%B8%A0%EC%B9%B4%EB%8F%84+%EC%B9%B4%ED%8E%98+%ED%95%98%EC%B9%B4%ED%83%80+%EC%8B%9D%EB%B9%B5%EC%83%8C%EB%93%9C%EC%9C%84%EC%B9%98',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=Mutsukado+Cafe+Amu+Plaza+Hakata'
+      },
+      {
+        id: 'd1-3', day: 1, seq: 3, time: '16:15 ~ 17:00', tag: '🥐 3끼 · 베이커리',
+        title: '일 포르노 델 미뇽 미니 크로아상 & 트란도르 카레빵',
+        lat: 33.5902, lng: 130.4202,
+        desc: '체크인 후 저녁 산책 전 하카타역 명물 베이커리 두 곳에서 고구마·초코 미니 크로아상과 반숙계란 카레빵으로 3끼 간식을 즐깁니다.',
+        alt: '하카타역 중앙 콘코스 1층에 나란히 있어 테이크아웃 간편',
+        rsvLinks: [],
+        snsSummary: '쇼츠·스레드 필수 간식: "역 지나갈 때마다 버터 냄새에 홀리는 크로아상 & 반숙 계란이 통째로 든 카레빵"',
+        ytUrl: 'https://www.youtube.com/results?search_query=%EC%9D%BC%ED%8F%AC%EB%A5%B4%EB%85%B8%EB%8D%B8%EB%AF%B8%EB%87%BD+%ED%95%98%EC%B9%B4%ED%83%80',
+        igUrl: 'https://www.instagram.com/explore/tags/%EC%9D%BC%ED%8F%AC%EB%A5%B4%EB%85%B8%EB%8D%B8%EB%AF%B8%EB%87%BD/',
+        thUrl: 'https://www.threads.net/search?q=%ED%95%98%EC%B9%B4%ED%83%80%20%EB%AF%B8%EB%8B%88%ED%81%AC%EB%A1%9C%EC%95%84%EC%83%81',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%EC%9D%BC%ED%8F%AC%EB%A5%B4%EB%85%B8%EB%8D%B8%EB%AF%B8%EB%87%BD+%ED%8A%B8%EB%9E%80%EB%8F%84%EB%A5%B4+%ED%95%98%EC%B9%B4%ED%83%80',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=il+FORNO+del+MIGNON+Hakata'
+      },
+      {
+        id: 'd1-4', day: 1, seq: 4, time: '17:00 ~ 19:15', tag: '🚶 야경 산책 (2시간)',
+        title: '하카타 빛의 거리 · 캐널시티 분수쇼 · 나카스 강변 산책',
+        lat: 33.5898, lng: 130.4108,
+        desc: '해 질 녘 점등되는 하카타역 앞 빛의 거리 일루미네이션부터 캐널시티 운하 정각 분수쇼, 구시다 신사, 나카스 강변 야경까지 2시간 넘게 걸으며 연초 분위기를 만끽합니다.',
+        alt: '우천·강풍 시 캐널시티 실내 아케이드 및 점프숍·디즈니스토어 관람',
+        rsvLinks: [],
+        snsSummary: '연말연시 릴스 명소: "매시 정각·30분 캐널시티 분수쇼와 1월 초까지 이어지는 하카타역 블루 일루미네이션"',
+        ytUrl: 'https://www.youtube.com/results?search_query=%EC%BA%90%EB%84%90%EC%8B%9C%ED%8B%B0+%ED%95%98%EC%B9%B4%ED%83%80+%EB%B6%84%EC%88%98%EC%87%BC',
+        igUrl: 'https://www.instagram.com/explore/tags/%EC%BA%90%EB%84%90%EC%8B%9C%ED%8B%B0%ED%95%98%EC%B9%B4%ED%83%80/',
+        thUrl: 'https://www.threads.net/search?q=%ED%95%98%EC%B9%B4%ED%83%80%20%EC%9D%BC%EB%A3%A8%EB%AF%B8%EB%84%A4%EC%9D%B4%EC%85%98',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%EC%BA%90%EB%84%90%EC%8B%9C%ED%8B%B0+%ED%95%98%EC%B9%B4%ED%83%80+%EC%9D%BC%EB%A3%A8%EB%AF%B8%EB%84%A4%EC%9D%B4%EC%85%98+%EB%B6%84%EC%88%98%EC%87%BC',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=Canal+City+Hakata'
+      },
+      {
+        id: 'd1-5', day: 1, seq: 5, time: '19:15 ~ 20:15', tag: '🍜 4끼 · 라멘',
+        title: '하카타 잇코샤 총본점 (원조 거품 돈코츠 라멘)',
+        lat: 33.5893, lng: 130.4216,
+        desc: '2시간 산책 후 진한 사골 거품 육수와 총본점 전용 큼직한 차슈가 올라간 정통 하카타 라멘으로 4끼 식사를 즐깁니다.',
+        alt: '※ 총본점은 현금 결제 전용! 대기 시 심야 영업하는 멘야 타이손 또는 이치란 본점으로 이동',
+        rsvLinks: [],
+        snsSummary: '맛집 영상 핵심 팁: "데이토스점 대신 역 밖 총본점 추천, 총본점 전용 대형 차슈와 거품 육수 · 현금 지참 필수"',
+        ytUrl: 'https://www.youtube.com/watch?v=ZodGWzvhUyc&t=115s',
+        igUrl: 'https://www.instagram.com/explore/tags/%ED%95%98%EC%B9%B4%ED%83%80%EC%9E%87%EC%BD%94%EC%83%A4/',
+        thUrl: 'https://www.threads.net/search?q=%EC%9E%87%EC%BD%94%EC%83%A4%20%EC%B4%9D%EB%B3%B8%EC%A0%90',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%ED%95%98%EC%B9%B4%ED%83%80+%EC%9E%87%EC%BD%94%EC%83%A4+%EC%B4%9D%EB%B3%B8%EC%A0%90',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=%E5%8D%9A%E5%A4%9A%E4%B8%80%E5%B9%B8%E8%88%8E+%E7%B7%8F%E6%9C%AC%E5%BA%97'
+      },
+      {
+        id: 'd1-6', day: 1, seq: 6, time: '20:25 ~ 21:20', tag: '🥟 5끼 · 교자야식',
+        title: '하카타 기온 테츠나베 (철판 한입 교자)',
+        lat: 33.5924, lng: 130.4135,
+        desc: '라멘 후 걸어서 이동해 바삭하게 구운 한입 철판 교자와 유자후추를 곁들이는 5끼 야식 코스입니다.',
+        alt: '대안: 테무진 교자 또는 야키토리 신장본가 지쿠시구치점(현금 전용)',
+        rsvLinks: [],
+        snsSummary: '스레드·블로그 추천: "뜨거운 무쇠 철판에 둥글게 구워져 나와 겉바속촉, 유자코쇼(유자후추) 찍어 먹으면 별미"',
+        ytUrl: 'https://www.youtube.com/results?search_query=%ED%95%98%EC%B9%B4%ED%83%80+%EA%B8%B0%EC%98%A8+%ED%85%8C%EC%B8%A0%EB%82%98%EB%B2%A0',
+        igUrl: 'https://www.instagram.com/explore/tags/%ED%85%8C%EC%B8%A0%EB%82%98%EB%B2%A0/',
+        thUrl: 'https://www.threads.net/search?q=%ED%95%98%EC%B9%B4%ED%83%80%20%ED%85%8C%EC%B8%A0%EB%82%98%EB%B2%A0',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%ED%95%98%EC%B9%B4%ED%83%80+%EA%B8%B0%EC%98%A8+%ED%85%8C%EC%B8%A0%EB%82%98%EB%B2%A0+%EA%B5%90%EC%9E%90',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=Hakata+Gion+Tetsunabe'
+      },
+      {
+        id: 'd1-7', day: 1, seq: 7, time: '21:30 ~ 22:35', tag: '🍓 6~7끼 · 쇼핑&푸딩',
+        title: '돈키호테 나카스점 쇼핑 · 이토킹 딸기 도라야키 · 저지 푸딩',
+        lat: 33.5944, lng: 130.4063,
+        desc: '돈키호테에서 면세 쇼핑(여권 지참)을 마치고 이토킹 아마오우 딸기 도라야키(6끼)와 편의점 오하요 저지 우유 푸딩(7끼)을 사서 호텔 대욕장으로 복귀합니다.',
+        alt: '22:45 호텔 복귀 후 새벽 1시까지 운영하는 대욕장(겐요노유)에서 휴식',
+        rsvLinks: [],
+        snsSummary: '릴스·스레드 야식 국룰: "후쿠오카 특산 아마오우 생딸기가 통째로 든 도라야키 & 목욕 후 저지 우유 푸딩"',
+        ytUrl: 'https://www.youtube.com/results?search_query=%EB%8F%88%ED%82%A4%ED%98%B8%ED%85%8C+%EB%82%98%EC%B9%B4%EC%8A%A4+%EC%87%BC%ED%95%91',
+        igUrl: 'https://www.instagram.com/explore/tags/%EC%9D%B4%ED%86%A0%ED%82%B9/',
+        thUrl: 'https://www.threads.net/search?q=%ED%9B%84%EA%B5%AC%EC%98%A4%EC%B9%B4%20%EC%A0%80%EC%A7%80%ED%91%B8%EB%94%A9',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%EB%8F%88%ED%82%A4%ED%98%B8%ED%85%8C+%EB%82%98%EC%B9%B4%EC%8A%A4%EC%A0%90+%EC%9D%B4%ED%86%A0%ED%82%B9+%EB%8F%84%EB%9D%BC%EC%95%BC%ED%82%A4',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=Don+Quijote+Nakasu'
+      },
+
+      {
+        id: 'd2-1', day: 2, seq: 1, time: '09:45 ~ 11:15', tag: '🍜 1끼 · 오픈런',
+        title: '멘야 카네토라 텐진 본점 (농후 츠케멘 오픈런)',
+        lat: 33.5877, lng: 130.3999,
+        desc: '둘째 날 첫 끼니로 진한 어패류·돈코츠 육수에 탱글한 극태면을 찍어 먹는 후쿠오카 1티어 츠케멘을 즐깁니다.',
+        alt: '본점 대기 과다 시 텐진 파르코점 또는 하카타 데이토스점(9:30 오픈) 이용',
+        rsvLinks: [],
+        snsSummary: '최신 쇼츠·구글 4.4 평점: "10시 전 도착 시 1회전 입장 가능, 아이들은 안 매운 일반 츠케멘 200g 추천"',
+        ytUrl: 'https://www.youtube.com/watch?v=ZodGWzvhUyc&t=87s',
+        igUrl: 'https://www.instagram.com/explore/tags/%EB%A9%98%EC%95%BC%EC%B9%B4%EB%84%A4%ED%86%A0%EB%9D%BC/',
+        thUrl: 'https://www.threads.net/search?q=%EB%A9%98%EC%95%BC%EC%B9%B4%EB%84%A4%ED%86%A0%EB%9D%BC%20%ED%85%90%EC%A7%84',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%EB%A9%98%EC%95%BC+%EC%B9%B4%EB%84%A4%ED%86%A0%EB%9D%BC+%ED%85%90%EC%A7%84+%EB%B3%B8%EC%A0%90+%EC%98%A4%ED%94%88%EB%9F%B0',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=%E9%BA%BA%E5%B1%8B+%E5%85%BC%E8%99%8E+%E5%A4%A9%E7%A5%9E%E6%9C%AC%E5%BA%97'
+      },
+      {
+        id: 'd2-2', day: 2, seq: 2, time: '11:25 ~ 12:45', tag: '🥖 2끼 · 빵&공원산책',
+        title: '빵 스톡 텐진점 명란 바게트 & 텐진 중앙공원·아크로스 산책',
+        lat: 33.5913, lng: 130.4029,
+        desc: '서일본 100대 빵집 빵 스톡에서 갓 나온 멘타이 프랑스(명란 바게트)로 2끼를 먹고, 텐진 중앙공원과 에밀리오 암바즈의 계단식 건축물 아크로스 후쿠오카를 산책합니다.',
+        alt: '※ 빵 스톡은 월요일 휴무이므로 1/3(일) 방문 최적! 구 공회당 귀빈관 외관도 바로 인접',
+        rsvLinks: [],
+        snsSummary: '유튜브·릴스 극찬: "계산대에서 직접 주문하는 명란 바게트, 겉은 바삭하고 속은 촉촉한 명란 버터가 가득"',
+        ytUrl: 'https://www.youtube.com/watch?v=ZodGWzvhUyc&t=280s',
+        igUrl: 'https://www.instagram.com/explore/tags/%EB%B9%B5%EC%8A%A4%ED%86%A1/',
+        thUrl: 'https://www.threads.net/search?q=%EB%B9%B5%EC%8A%A4%ED%86%A1%20%EB%AA%85%EB%9E%80%EB%B0%94%EA%B2%8C%ED%8A%B8',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%EB%B9%B5%EC%8A%A4%ED%86%A1+%ED%85%90%EC%A7%84+%EB%AA%85%EB%9E%80%EB%B0%94%EA%B2%8C%ED%8A%B8+%EC%95%84%ED%81%AC%EB%A1%9C%EC%8A%A4',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=pain+stock+Tenjin'
+      },
+      {
+        id: 'd2-3', day: 2, seq: 3, time: '12:55 ~ 14:40', tag: '🍧 3~4끼 · 빙수&쇼핑산책',
+        title: 'OEC 코리아 빙수 · ZARA/파르코 쇼핑 산책 · 코히샤 노다 푸딩',
+        lat: 33.5897, lng: 130.3988,
+        desc: 'OEC 코리아 텐진미나미점에서 휘핑크림 딸기·망고 빙수(3끼)를 먹은 뒤 ZARA 텐진점·미나 텐진·파르코 캐릭터숍을 걸어 다니며 쇼핑하고, 코히샤 노다 생크림 푸딩(4끼)으로 휴식합니다.',
+        alt: '코히샤 노다 대안: 텐진 지하상가 링고(RINGO) 갓 구운 커스터드 애플파이',
+        rsvLinks: [],
+        snsSummary: '릴스·스레드 인기: "폭신한 우유 눈꽃 빙수 & 1966년 개업한 노다 다방의 사이폰 커피·생크림 푸딩"',
+        ytUrl: 'https://www.youtube.com/watch?v=ZodGWzvhUyc&t=550s',
+        igUrl: 'https://www.instagram.com/explore/tags/%ED%85%90%EC%A7%84%EB%B9%99%EC%88%98/',
+        thUrl: 'https://www.threads.net/search?q=%ED%9B%84%EA%B5%AC%EC%98%A4%EC%B9%B4%20OEC%20%EB%B9%99%EC%88%98',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=OEC+%EC%BD%94%EB%A6%AC%EC%95%84+%ED%85%90%EC%A7%84+%EB%B9%99%EC%88%98+%EC%BD%94%ED%9E%88%EC%83%A4+%EB%85%B8%EB%8B%A4',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=OEC+Korea+Tenjin+Minami'
+      },
+      {
+        id: 'd2-4', day: 2, seq: 4, time: '14:55 ~ 17:30', tag: '🍨 5끼 · 호수&미술관 산책',
+        title: '오호리 공원 호수 산책 · 후쿠오카시 미술관 & 보트하우스 카페',
+        lat: 33.5861, lng: 130.3764,
+        desc: '넓은 호수 둘레길과 후쿠오카성터 전망대를 산책한 뒤 마에카와 쿠니오 설계의 후쿠오카시 미술관(쿠사마 야요이 노란 호박)을 관람하고 호수 뷰 카페에서 말차 디저트(5끼)를 즐깁니다.',
+        alt: '플랜 C(우천·추위 시): 후쿠오카시 미술관 실내 전시 및 뮤지엄 카페 중심 관람',
+        rsvLinks: [],
+        snsSummary: '건축·여행 블로그 필수 코스: "붉은 타일 모더니즘 건축물과 쿠사마 야요이 노란 호박 포토존, 호수 뷰 카페"',
+        ytUrl: 'https://www.youtube.com/results?search_query=%EC%98%A4%ED%98%B8%EB%A6%AC+%EA%B3%B5%EC%9B%90+%ED%9B%84%EC%BF%A0%EC%98%A4%EC%B9%B4%EC%8B%9C+%EB%AF%B8%EC%88%A0%EA%B4%80',
+        igUrl: 'https://www.instagram.com/explore/tags/%EC%98%A4%ED%98%B8%EB%A6%AC%EA%B3%B5%EC%9B%90/',
+        thUrl: 'https://www.threads.net/search?q=%EC%98%A4%ED%98%B8%EB%A6%AC%EA%B3%B5%EC%9B%90%20%EB%AF%B8%EC%88%A0%EA%B4%80',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%EC%98%A4%ED%98%B8%EB%A6%AC+%EA%B3%B5%EC%9B%90+%ED%9B%84%EC%BF%A0%EC%98%A4%EC%B9%B4%EC%8B%9C+%EB%AF%B8%EC%88%A0%EA%B4%80+%EC%B9%B4%ED%8E%98',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=Fukuoka+Art+Museum+Ohori+Park'
+      },
+      {
+        id: 'd2-5', day: 2, seq: 5, time: '18:00 ~ 20:00', tag: '🥩 6~7끼 · 필수예약 야키니쿠',
+        title: '원갈비 프리미엄 나카스점 (야키니쿠 6끼 + 시그니처 디저트 7끼)',
+        lat: 33.5931, lng: 130.4052,
+        desc: '2시간 동안 상급 소고기와 한국어 태블릿 주문·로봇 서빙으로 가족 모두 편하게 즐기는 야키니쿠(6끼)와 1인 1디저트 파르페(7끼) 코스입니다. (사전 웹예약 필수)',
+        alt: '대안: 흑모와규 금연 구이집 칸테키 하루요시점(예약 추천) 또는 돈카츠 와카바',
+        rsvLinks: [
+          { label: '📅 원갈비 나카스점 공식 예약 ↗', url: 'https://booking.resty.jp/webrsv/vacant/s014098102/7697' },
+          { label: '대안 칸테키 예약 ↗', url: 'https://yoyaku.toreta.in/yakiniku-kantekiharuyosi/' }
+        ],
+        snsSummary: '유튜브 5.9만+ 가족 추천: "아이들과 가기 좋은 쾌적한 좌석과 로봇 서빙, 마무리 1인 1디저트 퀄리티가 뛰어남"',
+        ytUrl: 'https://www.youtube.com/results?search_query=%EC%9B%90%EA%B0%88%EB%B9%84+%ED%94%84%EB%A6%AC%EB%AF%B8%EC%97%84+%EB%82%98%EC%B9%B4%EC%8A%A4',
+        igUrl: 'https://www.instagram.com/explore/tags/%EC%9B%90%EA%B0%88%EB%B9%84%ED%94%84%EB%A6%AC%EB%AF%B8%EC%97%84/',
+        thUrl: 'https://www.threads.net/search?q=%EC%9B%90%EA%B0%88%EB%B9%84%20%EB%82%98%EC%B9%B4%EC%8A%A4',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%EC%9B%90%EA%B0%88%EB%B9%84+%ED%94%84%EB%A6%AC%EB%AF%B8%EC%97%84+%EB%82%98%EC%B9%B4%EC%8A%A4%EC%A0%90+%EC%98%88%EC%95%BD',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=%E3%83%AF%E3%83%B3%E3%82%AB%E3%83%AB%E3%83%93+PREMIUM+%E4%B8%AD%E6%B4%B2'
+      },
+      {
+        id: 'd2-6', day: 2, seq: 6, time: '20:15 ~ 21:55', tag: '🍢 8끼 · 꼬치&강변산책',
+        title: '나카스 강변 산책 & 야키토리 효고토리 / 신장본가 (8끼 야식)',
+        lat: 33.5902, lng: 130.4201,
+        desc: '나카스 강변 야경을 걸으며 소화시킨 뒤 하카타역 부근 야키토리 전문점에서 숯불 꼬치로 8끼를 채우고 호텔 대욕장으로 복귀합니다.',
+        alt: '신장본가 지쿠시구치점은 현지인 가득한 로컬 분위기(현금만 가능), 예약 시 효고토리 추천',
+        rsvLinks: [],
+        snsSummary: '영상 로컬 맛집 팁: "치쿠시구치 2분 거리 신장본가는 현지 직장인으로 꽉 찬 200엔대 꼬치 명소(현금 필수)"',
+        ytUrl: 'https://www.youtube.com/watch?v=ZodGWzvhUyc&t=193s',
+        igUrl: 'https://www.instagram.com/explore/tags/%ED%9B%84%EA%B5%AC%EC%98%A4%EC%B9%B4%EC%95%BC%ED%82%A4%ED%86%A0%EB%A6%AC/',
+        thUrl: 'https://www.threads.net/search?q=%ED%95%98%EC%B9%B4%ED%83%80%20%EC%95%BC%ED%82%A4%ED%86%A0%EB%A6%AC',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%EC%8B%A0%EC%9E%A5%EB%B3%B8%EA%B0%80+%EC%B9%98%EC%BF%A0%EC%8B%9C%EA%B5%AC%EC%B9%98+%ED%9A%A8%EA%B3%A0%ED%86%A0%EB%A6%AC',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=%E4%BF%A1%E9%95%B7%E6%9C%AC%E5%AE%B6+%E7%AD%91%E7%B4%AB%E5%8F%A3%E5%BA%97'
+      },
+
+      {
+        id: 'd3-1', day: 3, seq: 1, time: '10:15 ~ 12:00', tag: '🍱 1끼 · 전화예약/오픈런 장어',
+        title: '요시즈카 우나기야 (1873년 전통 겉바속촉 장어덮밥)',
+        lat: 33.5934, lng: 130.4086,
+        desc: '150년 역사의 장어덮밥 명소에서 겉은 바삭하고 속은 폭신하게 구운 우나기동을 첫 끼니로 즐깁니다. (온라인 예약 불가 · 전화예약 +81-92-271-0700 또는 10:15 현장 번호표)',
+        alt: '대안: 카와타로 나카스 본점(오징어 활어회 정식 · 공식 웹예약 가능)',
+        rsvLinks: [
+          { label: '대안 카와타로 나카스 본점 예약 ↗', url: 'https://booking.ebica.jp/webrsv/search/e021009401/36634' }
+        ],
+        snsSummary: '2026 최신 리뷰 & 구글 4.4: "구시다진자마에역 3분 강가 건물, 한국어 메뉴판 완비 · 우나쥬와 장어계란말이 필수"',
+        ytUrl: 'https://www.youtube.com/watch?v=ZodGWzvhUyc&t=255s',
+        igUrl: 'https://www.instagram.com/explore/tags/%EC%9A%94%EC%8B%9C%EC%A6%88%EC%B9%B4%EC%9A%B0%EB%82%98%EA%B8%B0%EC%95%BC/',
+        thUrl: 'https://www.threads.net/search?q=%EC%9A%94%EC%8B%9C%EC%A6%88%EC%B9%B4%20%EC%9A%B0%EB%82%98%EA%B8%B0%EC%95%BC',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%EC%9A%94%EC%8B%9C%EC%A6%88%EC%B9%B4+%EC%9A%B0%EB%82%98%EA%B8%B0%EC%95%BC+%EC%9B%A8%EC%9D%B4%ED%8C%85',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=%E5%90%89%E5%A1%9A%E3%81%86%E3%81%AA%E3%81%8E%E5%B1%8B'
+      },
+      {
+        id: 'd3-2', day: 3, seq: 2, time: '12:05 ~ 13:10', tag: '🍡 2끼 · 상점가산책&단팥죽',
+        title: '카와바타 전통 상점가 아케이드 산책 & 카와바타 젠자이',
+        lat: 33.5936, lng: 130.4096,
+        desc: '400m 길이의 카와바타 아케이드 상점가를 산책하며 구시다 신사 대형 야마카사 가마를 구경하고, 명물 카와바타 젠자이(구운 떡 단팥죽, 2끼)를 맛봅니다.',
+        alt: '아케이드 지붕이 있어 날씨와 무관하게 쾌적한 산책 가능',
+        rsvLinks: [],
+        snsSummary: '로컬 산책·디저트 코스: "장어덮밥 직후 바로 옆 상점가 걸으며 구운 찹쌀떡이 들어간 달콤한 일본식 단팥죽"',
+        ytUrl: 'https://www.youtube.com/results?search_query=%EC%B9%B4%EC%99%80%EB%B0%94%ED%83%80+%EC%A0%A0%EC%9E%90%EC%9D%B4+%ED%9B%84%EC%BF%A0%EC%98%A4%EC%B9%B4',
+        igUrl: 'https://www.instagram.com/explore/tags/%EC%B9%B4%EC%99%80%EB%B0%94%ED%83%80%EC%83%81%EC%A0%90%EA%B0%80/',
+        thUrl: 'https://www.threads.net/search?q=%EC%B9%B4%EC%99%80%EB%B0%94%ED%83%80%20%EC%A0%A0%EC%9E%90%EC%9D%B4',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%ED%95%98%EC%B9%B4%ED%83%80+%EC%B9%B4%EC%99%80%EB%B0%94%ED%83%80+%EC%A0%A0%EC%9E%90%EC%9D%B4+%EA%B5%AC%EC%8B%9C%EB%8B%A4%EC%8B%A0%EC%82%AC',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=Kawabata+Zenzai+Square+Fukuoka'
+      },
+      {
+        id: 'd3-3', day: 3, seq: 3, time: '13:25 ~ 15:00', tag: '🍳 3끼 · 몬자야키',
+        title: '타마토야 텐진 (원후쿠오카 빌딩 B1F 명란·떡 몬자야키)',
+        lat: 33.5912, lng: 130.3986,
+        desc: '신축 랜드마크 원후쿠오카 빌딩 지하 1층에서 직원이 철판에 직접 구워주는 명란·떡·치즈 몬자야키(3끼)를 아이들과 재미있게 즐깁니다.',
+        alt: '예약 불가 매장이므로 13:30경 점심 피크 직후 방문 추천',
+        rsvLinks: [],
+        snsSummary: '2026 신상 핫플(구글 4.9): "텐진역 직결 원후쿠오카 B1F, 직원이 처음부터 끝까지 맛있게 구워줘 초보자도 걱정 없음"',
+        ytUrl: 'https://www.youtube.com/watch?v=ZodGWzvhUyc&t=443s',
+        igUrl: 'https://www.instagram.com/explore/tags/%EC%9B%90%ED%9B%84%EC%BF%A0%EC%98%A4%EC%B9%B4/',
+        thUrl: 'https://www.threads.net/search?q=%ED%83%80%EB%A7%88%ED%86%A0%EC%95%BC%20%ED%85%90%EC%A7%84',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%ED%83%80%EB%A7%88%ED%86%A0%EC%95%BC+%ED%85%90%EC%A7%84+%EC%9B%90%ED%9B%84%EC%BF%A0%EC%98%A4%EC%B9%B4+%EB%AA%AC%EC%9E%90%EC%95%BC%ED%82%A4',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=%E6%9C%88%E5%B3%B6%E3%82%82%E3%82%93%E3%81%98%E3%82%83+%E3%81%9F%E3%81%BE%E3%81%A8%E3%82%84+%E5%A4%A9%E7%A5%9E'
+      },
+      {
+        id: 'd3-4', day: 3, seq: 4, time: '15:10 ~ 17:15', tag: '🍠 4끼 · 고구마&쇼핑산책',
+        title: '미츠이모 타임 고구마 아이스크림 & 다이묘·하카타 백화점 산책',
+        lat: 33.5885, lng: 130.3965,
+        desc: '달콤한 꿀고구마 소프트아이스크림(4끼)을 손에 들고 다이묘 거리와 하카타 한큐·KITTE를 천천히 걸어 다니며 신년 세일 쇼핑을 즐깁니다.',
+        alt: '다이묘 거리 스트리트 편집숍 및 한큐 백화점 식품관 구경',
+        rsvLinks: [],
+        snsSummary: '쇼츠·릴스 디저트: "따뜻한 군고구마 페이스트 위에 진한 소프트아이스크림이 올라간 단짠·온냉 조합"',
+        ytUrl: 'https://www.youtube.com/results?search_query=%EB%AF%B8%EC%B8%A0%EC%9D%B4%EB%AA%A8+%ED%83%80%EC%9E%84+%ED%9B%84%EC%BF%A0%EC%98%A4%EC%B9%B4',
+        igUrl: 'https://www.instagram.com/explore/tags/%EB%AF%B8%EC%B8%A0%EC%9D%B4%EB%AA%A8%ED%83%80%EC%9E%84/',
+        thUrl: 'https://www.threads.net/search?q=%EB%AF%B8%EC%B8%A0%EC%9D%B4%EB%AA%A8%ED%83%80%EC%9E%84',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%EB%AF%B8%EC%B8%A0%EC%9D%B4%EB%AA%A8+%ED%83%80%EC%9E%84+%ED%9B%84%EC%BF%A0%EC%98%A4%EC%B9%B4+%EA%B3%A0%EA%B5%AC%EB%A7%88',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=Mitsuimo+Time+Fukuoka'
+      },
+      {
+        id: 'd3-5', day: 3, seq: 5, time: '17:45 ~ 19:30', tag: '🍲 5~6끼 · 필수예약 모츠나베',
+        title: '하카타 모츠나베 마에다야 (된장 곱창전골 5끼 + 짬뽕·죽 6끼)',
+        lat: 33.5882, lng: 130.3945,
+        desc: '진한 미소(된장) 국물에 탱글한 대창과 부추가 가득한 모츠나베(5끼)를 즐긴 뒤, 남은 국물에 짬뽕면과 계란죽(6끼)까지 완벽하게 마무리합니다. (사전 웹예약 필수)',
+        alt: '다이묘점·하카타점·총본점 중 예약 가능한 지점 선택',
+        rsvLinks: [
+          { label: '📅 마에다야 다이묘점 예약 ↗', url: 'https://www.hotpepper.jp/strJ001062417/' },
+          { label: '📅 하카타점 예약 ↗', url: 'https://www.hotpepper.jp/strJ001175699/' }
+        ],
+        snsSummary: '맛집 영상 필수 코멘트: "된장 베이스 모츠나베는 무조건 맛있고, 다 먹은 뒤 남은 국물에 죽 추가가 하이라이트"',
+        ytUrl: 'https://www.youtube.com/watch?v=ZodGWzvhUyc&t=411s',
+        igUrl: 'https://www.instagram.com/explore/tags/%EB%A7%88%EC%97%90%EB%8B%A4%EC%95%BC/',
+        thUrl: 'https://www.threads.net/search?q=%ED%9B%84%EA%B5%AC%EC%98%A4%EC%B9%B4%20%EB%A7%88%EC%97%90%EB%8B%A4%EC%95%BC',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%ED%95%98%EC%B9%B4%ED%83%80+%EB%AA%A8%EC%B8%A0%EB%82%98%EB%B2%A0+%EB%A7%88%EC%97%90%EB%8B%A4%EC%95%BC',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=%E5%8D%9A%E5%A4%9A%E3%82%82%E3%81%A4%E9%8D%8B+%E5%89%8D%E7%94%B0%E5%B1%8B+%E5%A4%A7%E5%90%8D%E5%BA%97'
+      },
+      {
+        id: 'd3-6', day: 3, seq: 6, time: '20:00 ~ 21:45', tag: '🛒 7~8끼 · 마트야식&대욕장',
+        title: '하카타 요도바시 로피아 마트 쇼핑 · 야식(7끼) & 푸딩(8끼)',
+        lat: 33.5881, lng: 130.4215,
+        desc: '호텔 바로 인근 요도바시 카메라 4층 대형마트 로피아에서 갓 튀긴 가라아게·초밥·딸기(7끼)와 홋카이도 생크림 푸딩(8끼)을 사서 대욕장 휴식 후 귀국 짐을 정리합니다.',
+        alt: '※ 로피아 마트는 현금 결제만 가능하므로 엔화 지폐 준비 필수!',
+        rsvLinks: [],
+        snsSummary: '스레드·블로그 가성비 끝판왕: "밤 8시 이후 마감 할인 스시·가라아게·와규 도시락 퀄리티가 압도적(현금 전용)"',
+        ytUrl: 'https://www.youtube.com/results?search_query=%ED%95%98%EC%B9%B4%ED%83%80+%EB%A1%9C%ED%94%BC%EC%95%84+%EB%A7%88%ED%8A%B8',
+        igUrl: 'https://www.instagram.com/explore/tags/%EB%A1%9C%ED%94%BC%EC%95%84/',
+        thUrl: 'https://www.threads.net/search?q=%ED%95%98%EC%B9%B4%ED%83%80%20%EB%A1%9C%ED%94%BC%EC%95%84',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%ED%95%98%EC%B9%B4%ED%83%80+%EC%9A%94%EB%8F%84%EB%B0%94%EC%8B%9C+%EB%A1%9C%ED%94%BC%EC%95%84+%EB%A7%88%ED%8A%B8',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=LOPIA+Yodobashi+Hakata'
+      },
+
+      {
+        id: 'd4-1', day: 4, seq: 1, time: '10:00 ~ 12:00', tag: '🍔 1끼 · 함바그 오픈런',
+        title: '키와미야 함바그 하카타점 (오픈런 돌판 와규 함바그)',
+        lat: 33.5914, lng: 130.4206,
+        desc: '체크아웃 후 호텔 프런트에 캐리어를 맡기고 10:30경 하카타 버스터미널 1층에 대기해 11시 첫 타임으로 개인 돌판 와규 함바그(1끼)를 즐깁니다.',
+        alt: '예약 불가 · 지붕 있는 실내 복도 대기라 추위 걱정 없음 · 대안: 하카타역 지하 텐진 호르몬',
+        rsvLinks: [],
+        snsSummary: '조회수 3.5만+ 오픈런 필수: "10시 30분 도착 시 첫 타임 입장 성공률 높음, 달걀밥+된장국+아이스크림 세트 추천"',
+        ytUrl: 'https://www.youtube.com/results?search_query=%ED%82%A4%EC%99%80%EB%AF%B8%EC%95%BC+%ED%95%A8%EB%B0%94%EA%B7%B8+%ED%95%98%EC%B9%B4%ED%83%80+%EC%98%A4%ED%94%88%EB%9F%B0',
+        igUrl: 'https://www.instagram.com/explore/tags/%ED%82%A4%EC%99%80%EB%AF%B8%EC%95%BC%ED%95%A8%EB%B0%94%EA%B7%B8/',
+        thUrl: 'https://www.threads.net/search?q=%ED%82%A4%EC%99%80%EB%AF%B8%EC%95%BC%20%ED%95%A8%EB%B0%94%EA%B7%B8%20%EC%9B%A8%EC%9D%B4%ED%8C%85',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%ED%82%A4%EC%99%80%EB%AF%B8%EC%95%BC+%ED%95%A8%EB%B0%94%EA%B7%B8+%ED%95%98%EC%B9%B4%ED%83%80+%EC%98%A4%ED%94%88%EB%9F%B0',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=%E6%A5%B5%E5%91%B3%E3%82%84+%E5%8D%9A%E5%A4%9A%E5%BA%97'
+      },
+      {
+        id: 'd4-2', day: 4, seq: 2, time: '12:05 ~ 13:05', tag: '🍜 2끼 · 우동',
+        title: '다이치노 우동 하카타역 치카에점 (고기 우엉튀김 우동)',
+        lat: 33.5886, lng: 130.4195,
+        desc: '함바그 직후 가볍게 쫄깃한 투명 수타 면발과 커다란 우엉튀김·달콤한 소고기가 올라간 후쿠오카식 우동(2끼)을 나눠 먹습니다.',
+        alt: '하카타역 지하 썬플라자 연결 · 미니 우동 선택 가능해 디저트 배 확보 용이',
+        rsvLinks: [],
+        snsSummary: '쇼츠·블로그 인기: "접시보다 큰 꽃모양 우엉튀김과 쫄깃탱글한 반투명 면발이 특징인 현지인 줄 서는 우동집"',
+        ytUrl: 'https://www.youtube.com/results?search_query=%EB%8B%A4%EC%9D%B4%EC%B9%98%EB%85%B8+%EC%9A%B0%EB%8F%99+%ED%95%98%EC%B9%B4%ED%83%80',
+        igUrl: 'https://www.instagram.com/explore/tags/%EB%8B%A4%EC%9D%B4%EC%B9%98%EB%85%B8%EC%9A%B0%EB%8F%99/',
+        thUrl: 'https://www.threads.net/search?q=%EB%8B%A4%EC%9D%B4%EC%B9%98%EB%85%B8%EC%9A%B0%EB%8F%99',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%EB%8B%A4%EC%9D%B4%EC%B9%98%EB%85%B8+%EC%9A%B0%EB%8F%99+%ED%95%98%EC%B9%B4%ED%83%80',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=Daichi+no+Udon+Hakata'
+      },
+      {
+        id: 'd4-3', day: 4, seq: 3, time: '13:10 ~ 14:30', tag: '🍓 3끼 · 쇼핑산책&딸기모찌',
+        title: '하카타 마잉구 쇼핑 산책 & 죠스이안 생딸기 모찌 · 프레스 버터 샌드',
+        lat: 33.5898, lng: 130.4212,
+        desc: '하카타역 기념품 아케이드 마잉구와 데이토스를 걸으며 죠스이안 생딸기 모찌(3끼), 프레스 버터 샌드, 명란 마요 등 귀국 선물을 최종 구매합니다.',
+        alt: '생딸기 모찌는 실온 보관이 짧으므로 출국 당일 구매해 기내 반입 권장',
+        rsvLinks: [],
+        snsSummary: '귀국 전 필수 쇼핑 릴스: "백앙금과 얇은 찹쌀떡 속에 과즙 가득한 딸기가 들어간 죠스이안 대표 화과자"',
+        ytUrl: 'https://www.youtube.com/results?search_query=%EC%A3%A0%EC%8A%A4%EC%9D%B4%EC%95%88+%EB%94%B8%EA%B8%B0%EB%AA%A8%EC%B0%8C+%ED%95%98%EC%B9%B4%ED%83%80',
+        igUrl: 'https://www.instagram.com/explore/tags/%EC%A3%A0%EC%8A%A4%EC%9D%B4%EC%95%88/',
+        thUrl: 'https://www.threads.net/search?q=%ED%95%98%EC%B9%B4%ED%83%80%20%EB%94%B8%EA%B8%B0%EB%AA%A8%EC%B0%8C',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%EC%A3%A0%EC%8A%A4%EC%9D%B4%EC%95%88+%EB%94%B8%EA%B8%B0%EB%AA%A8%EC%B0%8C+%ED%94%84%EB%A0%88%EC%8A%A4%EB%B2%84%ED%84%B0%EC%83%8C%EB%93%9C',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=%E5%A6%82%E6%B0%B4%E5%BA%B5+%E5%8D%9A%E5%A4%9A%E9%A7%85%E5%89%8D%E6%9C%AC%E5%BA%97'
+      },
+      {
+        id: 'd4-4', day: 4, seq: 4, time: '14:30 ~ 17:20', tag: '🍦 4~5끼 · 공항 미식&출국',
+        title: '호텔 짐 픽업 → 후쿠오카 공항 이동 · 크레미아(4끼) & 공항 라멘(5끼)',
+        lat: 33.5848, lng: 130.4488,
+        desc: '14:30 호텔에서 짐을 찾아 공항 국제선 터미널로 이동합니다. 출국 수속 후 면세구역에서 크레미아 소프트 아이스크림(4끼)과 마지막 돈코츠 라멘(5끼)을 즐기고 17:20 비행기로 귀국합니다.',
+        alt: '4인 가족 캐리어 이동 시 호텔 앞에서 택시 탑승(약 15분 직행) 추천',
+        rsvLinks: [],
+        snsSummary: '공항 면세구역 마지막 먹방: "쿠크다스 콘에 진한 생크림 우유 아이스크림이 올라간 크레미아 & 로이스 생초콜릿"',
+        ytUrl: 'https://www.youtube.com/results?search_query=%ED%9B%84%EC%BF%A0%EC%98%A4%EC%B9%B4+%EA%B3%B5%ED%95%AD+%EB%A9%B4%EC%84%B8%EC%A0%90+%EB%A8%B9%EA%B1%B0%EB%A6%AC',
+        igUrl: 'https://www.instagram.com/explore/tags/%ED%9B%84%EC%BF%A0%EC%98%A4%EC%B9%B4%EA%B3%B5%ED%95%AD/',
+        thUrl: 'https://www.threads.net/search?q=%ED%9B%84%EC%BF%A0%EC%98%A4%EC%B9%B4%EA%B3%B5%ED%95%AD%20%ED%81%AC%EB%A0%88%EB%AF%B8%EC%95%84',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%ED%9B%84%EC%BF%A0%EC%98%A4%EC%B9%B4+%EA%B3%B5%ED%95%AD+%EA%B5%AD%EC%A0%9C%EC%84%A0+%EB%A9%B4%EC%84%B8%EC%A0%90+%ED%81%AC%EB%A0%88%EB%AF%B8%EC%95%84+%EB%9D%BC%EB%A9%98',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=Fukuoka+Airport+International+Terminal'
+      }
+    ];
+
+    const ALL_ITEMS = [HOTEL, ...STOPS];
+    let currentDay = 'all';
+    let selectedId = null;
+    let mainMap = null;
+    let overviewMap = null;
+    let vectorMode = false;
+    const mainMarkers = {};
+    const mainLines = {};
+
+    const ua = navigator.userAgent || '';
+    if (/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line/i.test(ua)) {
+      document.getElementById('inappBanner').classList.add('show');
+    }
+
+    function renderVectorGIS(filterDay = 'all') {
+      const box = document.getElementById('vectorBox');
+      const minLat = 33.5815, maxLat = 33.5975;
+      const minLng = 130.3710, maxLng = 130.4540;
+      const W = 800, H = 460;
+
+      const proj = (lat, lng) => {
+        const x = ((lng - minLng) / (maxLng - minLng)) * (W - 90) + 45;
+        const y = H - (((lat - minLat) / (maxLat - minLat)) * (H - 80) + 40);
+        return [Math.round(x), Math.round(y)];
+      };
+
+      let linesSvg = '';
+      [1, 2, 3, 4].forEach(d => {
+        if (filterDay !== 'all' && Number(filterDay) !== d) return;
+        const pts = [[HOTEL.lat, HOTEL.lng], ...STOPS.filter(s => s.day === d).map(s => [s.lat, s.lng])]
+          .map(p => proj(p[0], p[1]).join(',')).join(' ');
+        const dash = d === 4 ? 'stroke-dasharray="8,6"' : '';
+        linesSvg += `<polyline points="${pts}" fill="none" stroke="${DAY_COLORS[d]}" stroke-width="3.5" stroke-opacity="0.82" ${dash} />`;
+      });
+
+      let pinsSvg = '';
+      ALL_ITEMS.forEach(item => {
+        if (item.day !== 0 && filterDay !== 'all' && Number(filterDay) !== item.day) return;
+        const [x, y] = proj(item.lat, item.lng);
+        const color = DAY_COLORS[item.day];
+        const label = item.day === 0 ? '♨' : item.seq;
+        const isSel = selectedId === item.id;
+        pinsSvg += `
+          <g transform="translate(${x},${y})" style="cursor:pointer;" onclick="openDetail('${item.id}')">
+            ${isSel ? `<circle r="20" fill="${color}" fill-opacity="0.28" />` : ''}
+            <circle r="${isSel ? 15 : 12}" fill="${color}" stroke="#ffffff" stroke-width="2.5" />
+            <text y="4" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">${label}</text>
+          </g>
+        `;
+      });
+
+      const [ox, oy] = proj(33.5861, 130.3764);
+      const [tx, ty] = proj(33.5900, 130.3995);
+      const [nx, ny] = proj(33.5930, 130.4065);
+      const [hx, hy] = proj(33.5898, 130.4207);
+      const [ax, ay] = proj(33.5848, 130.4488);
+
+      box.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
+          <rect width="${W}" height="${H}" fill="#eef4fa" />
+          <ellipse cx="${ox}" cy="${oy}" rx="34" ry="24" fill="#bae6fd" stroke="#7dd3fc" stroke-width="2" />
+          <path d="M ${nx - 18} 0 L ${nx + 12} ${H}" stroke="#bae6fd" stroke-width="18" fill="none" />
+          <line x1="${ox - 30}" y1="${oy - 20}" x2="${ax + 20}" y2="${ay - 25}" stroke="#cbd5e1" stroke-width="4" stroke-dasharray="6,4" />
+          <text x="${ox}" y="${oy + 38}" text-anchor="middle" fill="#475569" font-size="12" font-weight="700">오호리 공원</text>
+          <text x="${tx}" y="${ty - 24}" text-anchor="middle" fill="#475569" font-size="13" font-weight="800">텐진 (Tenjin)</text>
+          <text x="${nx}" y="${ny - 26}" text-anchor="middle" fill="#475569" font-size="12" font-weight="700">나카스·캐널시티</text>
+          <text x="${hx}" y="${hy - 26}" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">하카타역 (Hakata)</text>
+          <text x="${ax}" y="${ay + 26}" text-anchor="middle" fill="#475569" font-size="12" font-weight="700">후쿠오카 공항</text>
+          ${linesSvg}
+          ${pinsSvg}
+        </svg>
+      `;
+    }
+
+    function toggleVectorMode() {
+      vectorMode = !vectorMode;
+      const box = document.getElementById('vectorBox');
+      const mapEl = document.getElementById('mainMap');
+      const btn = document.getElementById('toggleVectorBtn');
+      if (vectorMode) {
+        mapEl.style.display = 'none';
+        box.classList.add('active');
+        btn.textContent = '🌐 웹지도';
+        renderVectorGIS(currentDay);
+      } else {
+        box.classList.remove('active');
+        mapEl.style.display = 'block';
+        btn.textContent = '🧭 벡터지도';
+        if (mainMap) mainMap.invalidateSize();
+      }
+    }
+
+    function initLeafletMaps() {
+      if (typeof L === 'undefined') {
+        vectorMode = true;
+        document.getElementById('mainMap').style.display = 'none';
+        document.getElementById('vectorBox').classList.add('active');
+        renderVectorGIS('all');
+        return;
+      }
+
+      try {
+        mainMap = L.map('mainMap', { zoomControl: true }).setView([33.5902, 130.4120], 14);
+        const osmMain = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap'
+        }).addTo(mainMap);
+
+        osmMain.on('tileerror', () => {
+          if (!vectorMode) toggleVectorMode();
+        });
+
+        overviewMap = L.map('overviewMap', { zoomControl: true }).setView([33.5895, 130.4120], 13);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap'
+        }).addTo(overviewMap);
+
+        function makeIcon(item, prefix = 'm') {
+          const color = DAY_COLORS[item.day];
+          const label = item.day === 0 ? '♨' : item.seq;
+          return L.divIcon({
+            className: 'custom-gis-pin',
+            html: `<div class="gis-wrap" id="${prefix}-wrap-${item.id}"><div class="gis-pulse" style="background:${color};"></div><div class="gis-pin" style="background:${color};">${label}</div></div>`,
+            iconSize: [30, 30],
+            iconAnchor: [15, 15]
+          });
+        }
+
+        ALL_ITEMS.forEach(item => {
+          const m1 = L.marker([item.lat, item.lng], {
+            icon: makeIcon(item, 'm'),
+            zIndexOffset: item.day === 0 ? 1000 : item.day * 100 + item.seq
+          }).addTo(mainMap);
+
+          m1.bindTooltip(`${item.day === 0 ? '숙소' : item.day + '일차 #' + item.seq} · ${item.title}`, {
+            direction: 'top',
+            offset: [0, -12]
+          });
+          m1.on('click', () => openDetail(item.id));
+          mainMarkers[item.id] = m1;
+
+          const m2 = L.marker([item.lat, item.lng], {
+            icon: makeIcon(item, 'o'),
+            zIndexOffset: item.day === 0 ? 1000 : item.day * 100 + item.seq
+          }).addTo(overviewMap);
+          m2.bindTooltip(`${item.day === 0 ? '숙소' : item.day + '일차 #' + item.seq} · ${item.title}`, {
+            direction: 'top',
+            offset: [0, -12]
+          });
+          m2.on('click', () => openDetail(item.id));
+        });
+
+        [1, 2, 3, 4].forEach(d => {
+          const pts = [[HOTEL.lat, HOTEL.lng], ...STOPS.filter(s => s.day === d).map(s => [s.lat, s.lng])];
+          mainLines[d] = L.polyline(pts, {
+            color: DAY_COLORS[d],
+            weight: 3.5,
+            opacity: 0.78,
+            dashArray: d === 4 ? '6, 6' : null
+          }).addTo(mainMap);
+
+          L.polyline(pts, {
+            color: DAY_COLORS[d],
+            weight: 3,
+            opacity: 0.72,
+            dashArray: d === 4 ? '6, 6' : null
+          }).addTo(overviewMap);
+        });
+      } catch (err) {
+        vectorMode = true;
+        document.getElementById('mainMap').style.display = 'none';
+        document.getElementById('vectorBox').classList.add('active');
+        renderVectorGIS('all');
+      }
+    }
+
+    function renderRsvHtml(item) {
+      if (!item.rsvLinks || item.rsvLinks.length === 0) return '';
+      return `<div class="rsv-row">${item.rsvLinks.map(r => `<a class="rsv-btn" href="${r.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${r.label}</a>`).join('')}</div>`;
+    }
+
+    function renderSnsHtml(item) {
+      return `
+        <div class="sns-header">
+          <span class="sns-label">📱 SNS 정보 · 최신 인기 리뷰</span>
+        </div>
+        <div class="sns-summary">${item.snsSummary}</div>
+        <div class="sns-links">
+          <a class="sns-btn yt" href="${item.ytUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">▶ 유튜브 리뷰</a>
+          <a class="sns-btn ig" href="${item.igUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📸 인스타 릴스</a>
+          <a class="sns-btn th" href="${item.thUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🧵 스레드</a>
+          <a class="sns-btn nv" href="${item.nvUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">N 블로그</a>
+        </div>
+      `;
+    }
+
+    function renderTimeline(filterDay = 'all') {
+      const container = document.getElementById('timelineList');
+      container.innerHTML = '';
+      const days = filterDay === 'all' ? [1, 2, 3, 4] : [Number(filterDay)];
+      const titles = {
+        1: '1일차 · 1/2(토) 10:10 출발 · 7끼 + 야경·옥상 산책',
+        2: '2일차 · 1/3(일) 텐진·오호리 · 8끼 + 공원·미술관 산책',
+        3: '3일차 · 1/4(월) 장어·몬자·나베 · 8끼 + 상점가·쇼핑 산책',
+        4: '4일차 · 1/5(화) 17:20 출국 · 함바그·우동·공항 5끼'
+      };
+
+      days.forEach(d => {
+        const h = document.createElement('div');
+        h.className = 'day-heading';
+        h.innerHTML = `<span class="day-tag" style="background:${DAY_COLORS[d]}">DAY ${d}</span><span>${titles[d]}</span>`;
+        container.appendChild(h);
+
+        STOPS.filter(s => s.day === d).forEach(s => {
+          const isWalk = s.tag.includes('산책');
+          const card = document.createElement('div');
+          card.className = `card ${isWalk ? 'walk-card' : ''} ${selectedId === s.id ? 'selected' : ''}`;
+          card.id = `card-${s.id}`;
+          card.onclick = () => openDetail(s.id);
+          card.innerHTML = `
+            <div class="card-top">
+              <div class="card-time-box">
+                <span class="seq-dot" style="background:${DAY_COLORS[d]}">${s.seq}</span>
+                <span class="time-txt">${s.time}</span>
+              </div>
+              <span class="meal-badge">${s.tag}</span>
+            </div>
+            <div class="card-title-row">
+              <div class="card-title">${s.title}</div>
+              <a class="gmap-pill" href="${s.gmap}" target="_blank" rel="noopener" onclick="event.stopPropagation()">구글맵 ↗</a>
+            </div>
+            <div class="card-desc">${s.desc}</div>
+            ${renderRsvHtml(s)}
+            <div class="alt-box">🔄 <strong>대안·팁:</strong> ${s.alt}</div>
+            <div class="sns-box">${renderSnsHtml(s)}</div>
+          `;
+          container.appendChild(card);
+        });
+      });
+    }
+
+    function renderDirectory() {
+      const dir = document.getElementById('directoryList');
+      dir.innerHTML = '';
+      ALL_ITEMS.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'dir-item';
+        const prefix = item.day === 0 ? '[숙소]' : `[${item.day}일차 #${item.seq}]`;
+        const rsvBtn = (item.rsvLinks && item.rsvLinks.length > 0)
+          ? `<a class="rsv-btn" href="${item.rsvLinks[0].url}" target="_blank" rel="noopener">예약 ↗</a>`
+          : '';
+        row.innerHTML = `
+          <div class="dir-info" onclick="openDetail('${item.id}')" style="cursor:pointer;">
+            <strong>${prefix} ${item.title}</strong>
+            <span>${item.time} · ${item.tag}</span>
+          </div>
+          <div style="display:flex; gap:5px; flex-shrink:0;">
+            ${rsvBtn}
+            <a class="btn-mini" href="${item.ytUrl}" target="_blank" rel="noopener">▶ 리뷰</a>
+            <a class="gmap-pill" href="${item.gmap}" target="_blank" rel="noopener">구글맵 ↗</a>
+          </div>
+        `;
+        dir.appendChild(row);
+      });
+    }
+
+    function openDetail(id) {
+      if (selectedId) {
+        const prevPin = document.getElementById(`m-wrap-${selectedId}`);
+        if (prevPin) prevPin.classList.remove('active');
+        const prevCard = document.getElementById(`card-${selectedId}`);
+        if (prevCard) prevCard.classList.remove('selected');
+      }
+
+      selectedId = id;
+      const item = ALL_ITEMS.find(x => x.id === id);
+      if (!item) return;
+
+      const pin = document.getElementById(`m-wrap-${id}`);
+      if (pin) pin.classList.add('active');
+      const card = document.getElementById(`card-${id}`);
+      if (card) card.classList.add('selected');
+
+      if (vectorMode) {
+        renderVectorGIS(currentDay);
+      } else if (mainMap) {
+        mainMap.flyTo([item.lat, item.lng], 15, { animate: true, duration: 0.6 });
+      }
+
+      document.getElementById('sMeta').textContent = `${item.day === 0 ? '확정 숙소' : item.day + '일차 #' + item.seq} · ${item.time} · ${item.tag}`;
+      document.getElementById('sTitle').textContent = item.title;
+      document.getElementById('sDesc').textContent = item.desc;
+      document.getElementById('sRsv').innerHTML = (item.rsvLinks || []).map(r => `<a class="rsv-btn" href="${r.url}" target="_blank" rel="noopener">${r.label}</a>`).join('');
+      document.getElementById('sAlt').innerHTML = `🔄 <strong>대안·팁:</strong> ${item.alt}`;
+      document.getElementById('sSns').innerHTML = renderSnsHtml(item);
+
+      const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}`;
+      document.getElementById('sGmapBtn').href = item.gmap;
+      document.getElementById('sDirBtn').href = dirUrl;
+
+      document.getElementById('sheetBackdrop').classList.add('open');
+      document.getElementById('detailSheet').classList.add('open');
+    }
+
+    function closeDetail() {
+      document.getElementById('sheetBackdrop').classList.remove('open');
+      document.getElementById('detailSheet').classList.remove('open');
+    }
+
+    function filterDay(dayVal) {
+      currentDay = dayVal;
+      document.querySelectorAll('.day-pill-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.day === String(dayVal));
+      });
+
+      renderTimeline(dayVal);
+      if (vectorMode) renderVectorGIS(dayVal);
+
+      if (!mainMap) return;
+      const pts = [[HOTEL.lat, HOTEL.lng]];
+      [1, 2, 3, 4].forEach(d => {
+        const show = dayVal === 'all' || Number(dayVal) === d;
+        if (show) {
+          if (mainLines[d] && !mainMap.hasLayer(mainLines[d])) mainLines[d].addTo(mainMap);
+        } else {
+          if (mainLines[d] && mainMap.hasLayer(mainLines[d])) mainMap.removeLayer(mainLines[d]);
+        }
+
+        STOPS.filter(s => s.day === d).forEach(s => {
+          if (show) {
+            if (mainMarkers[s.id] && !mainMap.hasLayer(mainMarkers[s.id])) mainMarkers[s.id].addTo(mainMap);
+            pts.push([s.lat, s.lng]);
+          } else {
+            if (mainMarkers[s.id] && mainMap.hasLayer(mainMarkers[s.id])) mainMap.removeLayer(mainMarkers[s.id]);
+          }
+        });
+      });
+
+      if (pts.length > 1) {
+        mainMap.fitBounds(pts, { padding: [36, 36], maxZoom: 15 });
+      }
+    }
+
+    function resetMapBounds() {
+      filterDay(currentDay);
+    }
+
+    function setViewMode(mode) {
+      document.body.classList.remove('mode-map', 'mode-list');
+      document.getElementById('modeSplitBtn').classList.toggle('active', mode === 'split');
+      document.getElementById('modeMapBtn').classList.toggle('active', mode === 'map');
+      document.getElementById('modeListBtn').classList.toggle('active', mode === 'list');
+
+      if (mode === 'map') document.body.classList.add('mode-map');
+      if (mode === 'list') document.body.classList.add('mode-list');
+
+      setTimeout(() => {
+        if (mainMap) mainMap.invalidateSize();
+      }, 280);
+    }
+
+    function scrollToOverview() {
+      setViewMode('split');
+      setTimeout(() => {
+        document.getElementById('overviewSection').scrollIntoView({ behavior: 'smooth' });
+        if (overviewMap) {
+          overviewMap.invalidateSize();
+          const allPts = ALL_ITEMS.map(i => [i.lat, i.lng]);
+          overviewMap.fitBounds(allPts, { padding: [30, 30] });
+        }
+      }, 150);
+    }
+
+    function shareGuide() {
+      const shareUrl = window.location.protocol.startsWith('http')
+        ? window.location.href
+        : 'https://share.gemini.google/kmkwlldmCNeS';
+      const shareText = '2027 후쿠오카 가족여행 (1/2~1/5, 3박 4일) GIS 인터랙티브 일정표 · 숙소: APA Hotel & Resort Hakata-Ekihigashi';
+      if (navigator.share) {
+        navigator.share({
+          title: '2027 후쿠오카 가족여행 GIS 일정표',
+          text: shareText,
+          url: shareUrl
+        }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(shareUrl).then(() => {
+          alert('공유 링크(' + shareUrl + ')가 복사되었습니다! 가족 카톡방에 붙여넣기 하세요.');
+        });
+      }
+    }
+
+    document.getElementById('dayBar').addEventListener('click', e => {
+      const btn = e.target.closest('.day-pill-btn');
+      if (btn) filterDay(btn.dataset.day);
+    });
+
+    renderTimeline('all');
+    renderDirectory();
+    initLeafletMaps();
+
+    setTimeout(() => {
+      if (mainMap) {
+        mainMap.invalidateSize();
+        filterDay('all');
+      }
+      if (overviewMap) {
+        overviewMap.invalidateSize();
+        const allPts = ALL_ITEMS.map(i => [i.lat, i.lng]);
+        overviewMap.fitBounds(allPts, { padding: [28, 28] });
+      }
+    }, 350);
+  </script>
+</body>
+</html>
