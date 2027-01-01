@@ -478,6 +478,20 @@
       margin-bottom: 7px;
     }
 
+
+    .econ-box {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-left: 4px solid #1d4ed8;
+      border-radius: 8px;
+      padding: 7px 9px;
+      margin-bottom: 7px;
+      font-size: 11.2px;
+      color: #1e3a8a;
+      line-height: 1.45;
+    }
+    .econ-box strong { color: #172554; }
+
     .split-box {
       background: #f0fdf4;
       border: 1px solid #bbf7d0;
@@ -789,10 +803,10 @@
     </div>
 
     <div class="day-bar" id="dayBar">
-      <button class="day-pill-btn active" data-day="all">전체 일정 (28끼)</button>
+      <button class="day-pill-btn active" data-day="all">전체 일정 (29끼)</button>
       <button class="day-pill-btn" data-day="1"><span class="dot" style="background:var(--d1)"></span>1일차 1/2(토)·7끼</button>
       <button class="day-pill-btn" data-day="2"><span class="dot" style="background:var(--d2)"></span>2일차 1/3(일)·전망대·8끼</button>
-      <button class="day-pill-btn" data-day="3"><span class="dot" style="background:var(--d3)"></span>3일차 1/4(월)·GiseL헤어·키레이·8끼</button>
+      <button class="day-pill-btn" data-day="3"><span class="dot" style="background:var(--d3)"></span>3일차 1/4(월)·모닝·헤어·키레이·9끼</button>
       <button class="day-pill-btn" data-day="4"><span class="dot" style="background:var(--d4)"></span>4일차 1/5(화)·멘카이도·5끼</button>
     </div>
   </header>
@@ -818,8 +832,8 @@
     <section class="list-section" id="listSection">
       <div class="summary-banner">
         <div class="summary-banner-text">
-          <strong>👨‍👩‍👧‍👦 2027.01.02(토) 10:10 출발 ~ 01.05(화) 17:20 출국 (4인 가족 · 28끼)</strong>
-          <span>3일차 13:30 GiseL 博多店 헤어 → 하카타/텐진 Ki-Re-i 촬영 → 몬자야키·모츠나베·로피아 마트</span>
+          <strong>👨‍👩‍👧‍👦 2027.01.02(토) 10:10 출발 ~ 01.05(화) 17:20 출국 (4인 가족 · 29끼)</strong>
+          <span>3일차 13:30 GiseL 헤어(대기: 바카나루) → 오호리 공원 사진 코스 + 전 일정 '📊 태오's 경제학 투어' 반영</span>
         </div>
         <a class="gmap-pill" href="https://archistress-hub.github.io/fukuoka-2027/">원본 ↗</a>
       </div>
@@ -864,6 +878,7 @@
     </div>
     <p id="sDesc" style="font-size:12.5px; color:#334155; line-height:1.5; margin-bottom:8px;"></p>
     <div id="sSplit" class="split-box" style="display:none;"></div>
+    <div id="sEcon" class="econ-box" style="display:none;"></div>
     <div id="sRsv" class="rsv-row"></div>
     <div id="sAlts" class="alt-options-grid"></div>
     <div id="sAlt" class="alt-box"></div>
@@ -923,7 +938,8 @@
         gmap: 'https://www.google.com/maps/search/?api=1&query=%E3%81%99%E3%81%97%E9%85%92%E5%A0%B4%E3%81%95%E3%81%97%E3%81%99+KITTE%E5%8D%9A%E5%A4%9A%E5%BA%97'
       },
       {
-        id: 'd1-2', day: 1, seq: 2, time: '14:00 ~ 15:15', tag: '🥪 2끼 · 카페&쇼핑산책',
+        id: 'd1-2',
+        econNote: '📊 [태오\'s 경제학 ①] 신년 첫 세일(하츠우리) & 후쿠부쿠로(복주머니): 재고 소진과 매출 극대화를 동시에 노리는 일본 백화점 특유의 번들링(묶음 판매) 가격 전략을 관찰해 보세요.', day: 1, seq: 2, time: '14:00 ~ 15:15', tag: '🥪 2끼 · 카페&쇼핑산책',
         title: '하카타 한큐·KITTE 신년 하츠우리 쇼핑 & 디저트 카페 (2끼)',
         lat: 33.5901, lng: 130.4201,
         desc: '1월 2일 일본 신년 첫 세일(하츠우리)이 열리는 하카타 한큐 백화점·KITTE 하카타를 둘러보며 말차·생크림 디저트(2끼)를 즐긴 뒤 15:30경 호텔 체크인을 진행합니다.',
@@ -965,7 +981,8 @@
         gmap: 'https://www.google.com/maps/search/?api=1&query=Canal+City+Hakata'
       },
       {
-        id: 'd1-5', day: 1, seq: 5, time: '19:15 ~ 20:15', tag: '🍜 4끼 · 라멘',
+        id: 'd1-5',
+        econNote: '📊 [태오\'s 경제학 ②] 현금 결제 전용의 경제학: 카드 수수료(약 2~3%)와 정산 지연을 피하는 비용 절감 vs 카드 미지원에 따른 잠재 고객 손실의 트레이드오프를 비교해 보세요.', day: 1, seq: 5, time: '19:15 ~ 20:15', tag: '🍜 4끼 · 라멘',
         title: '하카타 잇코샤 총본점 (원조 거품 돈코츠 라멘)',
         lat: 33.5893, lng: 130.4216,
         desc: '2시간 산책 후 진한 사골 거품 육수와 총본점 전용 큼직한 차슈가 올라간 정통 하카타 라멘으로 4끼 식사를 즐깁니다.',
@@ -993,7 +1010,8 @@
         gmap: 'https://www.google.com/maps/search/?api=1&query=Hakata+Gion+Tetsunabe'
       },
       {
-        id: 'd1-7', day: 1, seq: 7, time: '21:30 ~ 22:35', tag: '🍓 6~7끼 · 쇼핑&푸딩',
+        id: 'd1-7',
+        econNote: '📊 [태오\'s 경제학 ③] 엔저와 인바운드 소비: 돈키호테 면세(Tax-Free) 카운터에서 환율 변동이 외국인 관광객의 실질 구매력과 소비 탄력성에 미치는 영향을 확인해 보세요.', day: 1, seq: 7, time: '21:30 ~ 22:35', tag: '🍓 6~7끼 · 쇼핑&푸딩',
         title: '돈키호테 나카스점 쇼핑 · 이토킹 딸기 도라야키 · 저지 푸딩',
         lat: 33.5944, lng: 130.4063,
         desc: '돈키호테에서 면세 쇼핑(여권 지참)을 마치고 이토킹 아마오우 딸기 도라야키(6끼)와 편의점 오하요 저지 우유 푸딩(7끼)을 사서 호텔 대욕장으로 복귀합니다.',
@@ -1023,7 +1041,8 @@
         gmap: 'https://www.google.com/maps/search/?api=1&query=%E9%BA%BA%E5%B1%8B+%E5%85%BC%E8%99%8E+%E5%A4%A9%E7%A5%9E%E6%9C%AC%E5%BA%97'
       },
       {
-        id: 'd2-2', day: 2, seq: 2, time: '11:25 ~ 12:45', tag: '🥖 2끼 · 빵&공원산책',
+        id: 'd2-2',
+        econNote: '📊 [태오\'s 경제학 ④] 도보 3분 미니 스팟 — 일본은행(BOJ) 후쿠오카 지점 외관: 텐진 중앙공원 바로 옆 금융가에서 일본의 금리 정책 전환이 엔화 가치와 한·일 경제에 주는 영향을 이야기해 봅시다.', day: 2, seq: 2, time: '11:25 ~ 12:45', tag: '🥖 2끼 · 빵&공원산책',
         title: '빵 스톡 텐진점 명란 바게트 & 텐진 중앙공원·아크로스 산책',
         lat: 33.5913, lng: 130.4029,
         desc: '서일본 100대 빵집 빵 스톡에서 갓 나온 멘타이 프랑스(명란 바게트)로 2끼를 먹고, 텐진 중앙공원과 에밀리오 암바즈의 계단식 건축물 아크로스 후쿠오카를 산책합니다.',
@@ -1037,11 +1056,19 @@
         gmap: 'https://www.google.com/maps/search/?api=1&query=pain+stock+Tenjin'
       },
       {
-        id: 'd2-3', day: 2, seq: 3, time: '12:55 ~ 14:40', tag: '🍧 3~4끼 · 빙수&쇼핑산책',
-        title: 'OEC 코리아 빙수 · ZARA/파르코 쇼핑 산책 · 코히샤 노다 푸딩',
+        id: 'd2-3', day: 2, seq: 3, time: '12:55 ~ 14:45', tag: '🥧 3~4끼 · 빙수&링고애플파이',
+        title: 'OEC 코리아 빙수 · 쇼핑 산책 · 코히샤 노다 & 링고 애플파이 (14:40)',
         lat: 33.5897, lng: 130.3988,
-        desc: 'OEC 코리아 텐진미나미점에서 휘핑크림 딸기·망고 빙수(3끼)를 먹은 뒤 ZARA 텐진점·미나 텐진·파르코 캐릭터숍을 걸어 다니며 쇼핑하고, 코히샤 노다 생크림 푸딩(4끼)으로 휴식합니다.',
-        alt: '코히샤 노다 대안: 텐진 지하상가 링고(RINGO) 갓 구운 커스터드 애플파이',
+        desc: 'OEC 코리아 텐진미나미점에서 눈꽃 빙수(3끼)를 먹고 ZARA·파르코 쇼핑 산책 후 코히샤 노다 푸딩(4끼)으로 휴식합니다. 14:40경 하카타역행 공항선을 타러 텐진 지하상가(서쪽 4번가)로 내려가는 길에 갓 구운 링고(RINGO) 커스터드 애플파이를 포장해 아뮤플라자 옥상 전망대에서 함께 맛봅니다.',
+        altOptions: [
+          {
+            badge: '14:40 테이크아웃 경유',
+            name: '링고 (RINGO) 텐진 지하상가점 (서쪽 4번가)',
+            detail: '텐진역 공항선 개찰구 이동 동선 바로 위 · 144겹 바삭 페이스트리 & 커스터드 애플파이 (매일 09:00~21:00)',
+            gmap: 'https://www.google.com/maps/search/?api=1&query=RINGO+Tenjin+Underground+Shopping+Center'
+          }
+        ],
+        alt: '14:40경 텐진 지하상가에서 링고 애플파이를 포장한 뒤 공항선(5분)으로 하카타역 아뮤플라자 옥상 전망대 직행',
         rsvLinks: [],
         snsSummary: '릴스·스레드 인기: "폭신한 우유 눈꽃 빙수 & 1966년 개업한 노다 다방의 사이폰 커피·생크림 푸딩"',
         ytUrl: 'https://www.youtube.com/watch?v=ZodGWzvhUyc&t=550s',
@@ -1051,7 +1078,8 @@
         gmap: 'https://www.google.com/maps/search/?api=1&query=OEC+Korea+Tenjin+Minami'
       },
       {
-        id: 'd2-4', day: 2, seq: 4, time: '15:00 ~ 16:45', tag: '🗼 5끼 · 옥상전망대&카페',
+        id: 'd2-4',
+        econNote: '📊 [태오\'s 경제학 ⑤] 도시 공간 경제학 & 물류 허브: 옥상 전망대에서 하카타항·공항·신칸센 역이 초근접한 후쿠오카의 입지 우위와 도심 고밀도 개발을 한눈에 조망해 보세요.', day: 2, seq: 4, time: '15:00 ~ 16:45', tag: '🗼 5끼 · 옥상전망대&카페',
         title: '아뮤플라자 하카타 옥상 전망대(츠바메노모리) & 무츠카도 카페 (5끼)',
         lat: 33.5898, lng: 130.4207,
         isSpecial: true,
@@ -1066,7 +1094,8 @@
         gmap: 'https://www.google.com/maps/search/?api=1&query=Tsubame+no+Mori+Hiroba+Hakata'
       },
       {
-        id: 'd2-5', day: 2, seq: 5, time: '17:15 ~ 19:30', tag: '🥩 6~7끼 · 필수예약 야키니쿠',
+        id: 'd2-5',
+        econNote: '📊 [태오\'s 경제학 ⑥] 구인난과 자본·노동 대체: 고령화로 일손이 부족한 일본 외식업이 태블릿 주문과 서빙 로봇 도입으로 한계노동비용을 어떻게 낮추는지 관찰해 보세요.', day: 2, seq: 5, time: '17:15 ~ 19:30', tag: '🥩 6~7끼 · 필수예약 야키니쿠',
         title: '원갈비 프리미엄 나카스점 (야키니쿠 6끼 + 시그니처 디저트 7끼)',
         lat: 33.5931, lng: 130.4052,
         desc: '2시간 동안 상급 소고기와 한국어 태블릿 주문·로봇 서빙으로 가족 모두 편하게 즐기는 야키니쿠(6끼)와 1인 1디저트 파르페(7끼) 코스입니다. (사전 웹예약 필수)',
@@ -1097,9 +1126,23 @@
         gmap: 'https://www.google.com/maps/search/?api=1&query=%E4%BF%A1%E9%95%B7%E6%9C%AC%E5%AE%B6+%E7%AD%91%E7%B4%AB%E5%8F%A3%E5%BA%97'
       },
 
-      // DAY 3 (Updated: GiseL Hakata 13:30 -> Hakata/Tenjin Ki-Re-i -> Tamatoya -> Mitsuimo -> Maedaya -> Lopia)
+      // DAY 3 (Updated: Komeda Morning -> Unagi -> Kawabata -> GiseL 13:30 & Baccanale -> Ki-Re-i -> Tamatoya -> Mitsuimo -> Maedaya -> Lopia)
       {
-        id: 'd3-1', day: 3, seq: 1, time: '10:15 ~ 12:00', tag: '🍱 1끼 · 전화예약/오픈런 장어',
+        id: 'd3-0', day: 3, seq: 1, time: '08:40 ~ 09:45', tag: '☕ 1끼 · 모닝 토스트',
+        title: '코메다 커피 하카타역 앞점 (오전 11시 전 모닝 서비스)',
+        lat: 33.5892, lng: 130.4178,
+        desc: '하카타역 앞 도보권 코메다 커피에서 오전 11시 전 음료 주문 시 무료로 제공되는 두툼한 버터 토스트 + 삶은 달걀(또는 오구라 단팥) 모닝 세트(1끼)로 가볍게 아침을 시작합니다.',
+        alt: '숙소 바로 옆 코메다 커피 하카타역 치쿠시구치점 이용 가능 · 1/4(월) 연초 영업시간 사전 확인 권장',
+        rsvLinks: [],
+        snsSummary: '일본 모닝 문화 필수 코스: "커피 한 잔 가격에 갓 구운 식빵 토스트와 팥 앙금이 함께 나오는 나고야식 모닝"',
+        ytUrl: 'https://www.youtube.com/results?search_query=%EC%BD%94%EB%A9%94%EB%8B%A4+%EC%BB%A4%ED%94%BC+%EB%AA%A8%EB%8B%9D+%ED%9B%84%EC%BF%A0%EC%98%A4%EC%B9%B4',
+        igUrl: 'https://www.instagram.com/explore/tags/%EC%BD%94%EB%A9%94%EB%8B%A4%EC%BB%A4%ED%94%BC/',
+        thUrl: 'https://www.threads.net/search?q=%EC%BD%94%EB%A9%94%EB%8B%A4%EC%BB%A4%ED%94%BC%20%EB%AA%A8%EB%8B%9D',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%EC%BD%94%EB%A9%94%EB%8B%A4+%EC%BB%A4%ED%94%BC+%ED%95%98%EC%B9%B4%ED%83%80+%EB%AA%A8%EB%8B%9D',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=Komeda+Coffee+Hakata+Ekimae'
+      },
+      {
+        id: 'd3-1', day: 3, seq: 2, time: '10:15 ~ 12:00', tag: '🍱 2끼 · 전화예약/오픈런 장어',
         title: '요시즈카 우나기야 (1873년 전통 겉바속촉 장어덮밥)',
         lat: 33.5934, lng: 130.4086,
         desc: '150년 역사의 장어덮밥 명소에서 겉은 바삭하고 속은 폭신하게 구운 우나기동을 첫 끼니로 즐깁니다. (온라인 예약 불가 · 전화예약 +81-92-271-0700 또는 10:15 현장 번호표)',
@@ -1115,10 +1158,11 @@
         gmap: 'https://www.google.com/maps/search/?api=1&query=%E5%90%89%E5%A1%9A%E3%81%86%E3%81%AA%E3%81%8E%E5%B1%8B'
       },
       {
-        id: 'd3-2', day: 3, seq: 2, time: '12:05 ~ 13:05', tag: '🍡 2끼 · 상점가산책&단팥죽',
+        id: 'd3-2',
+        econNote: '📊 [태오\'s 경제학 ⑦] 1월 4일 일본 증시 개장일(대발회) & 전통 상권: 매년 1/4 증권가·기업 임직원이 신년 번영을 기원하는 구시다 신사 풍경과 400m 전통 아케이드의 생존 전략을 살펴보세요.', day: 3, seq: 3, time: '12:05 ~ 13:05', tag: '🍡 3끼 · 상점가산책&단팥죽',
         title: '카와바타 전통 상점가 아케이드 산책 & 카와바타 젠자이',
         lat: 33.5936, lng: 130.4096,
-        desc: '400m 길이의 카와바타 아케이드 상점가를 산책하며 구시다 신사 대형 야마카사 가마를 구경하고, 명물 카와바타 젠자이(구운 떡 단팥죽, 2끼)를 맛봅니다.',
+        desc: '400m 길이의 카와바타 아케이드 상점가를 산책하며 구시다 신사 대형 야마카사 가마를 구경하고, 명물 카와바타 젠자이(구운 떡 단팥죽, 3끼)를 맛봅니다.',
         alt: '13:05 구시다진자마에역에서 지하철 나나쿠마선(1정거장, 2분) 탑승 후 하카타구치 도보 5분 이동',
         rsvLinks: [],
         snsSummary: '로컬 산책·디저트 코스: "장어덮밥 직후 바로 옆 상점가 걸으며 구운 찹쌀떡이 들어간 달콤한 일본식 단팥죽"',
@@ -1129,12 +1173,32 @@
         gmap: 'https://www.google.com/maps/search/?api=1&query=Kawabata+Zenzai+Square+Fukuoka'
       },
       {
-        id: 'd3-3', day: 3, seq: 3, time: '13:25 ~ 14:25', tag: '💇‍♀️ GiseL 13:30 헤어세팅',
+        id: 'd3-3', day: 3, seq: 4, time: '13:25 ~ 14:25', tag: '💇‍♀️ GiseL 13:30 헤어세팅',
         title: 'GiseL 博多店 (딸 13:30 예약 헤어·메이크업 세팅)',
         lat: 33.58815, lng: 130.41585,
         isSpecial: true,
         desc: '하카타역 하카타구치 도보 5분 거리(OAK VILLA HAKATA 4F)의 인기 살롱 GiseL 博多店에서 13:30 예약 타임으로 레이어드/업스타일 헤어 세팅을 받습니다. (매일 09:00~22:00 운영)',
-        splitNote: '👨‍👩‍👦 아빠·엄마·아들(3인) 대기 시간 스케줄 (13:30~14:25): 도보 5분 거리 하카타 한큐·KITTE 하카타·아뮤플라자 신년 쇼핑 구경 또는 역 내 카페 휴식 후 14:25 미용실 1층(OAK VILLA HAKATA 앞) 합류',
+        splitNote: '☕ 아빠·엄마·아들(3인) 대기 카페 추천 (13:30~14:25): GiseL 바로 인근(도보 1~2분) 빈티지 로컬 카페 <strong>바카나루(Baccanale)</strong>에서 핸드드립 커피·구움과자 휴식 후 14:25 미용실 1층 합류 (※ 1/4 연초 휴무 연장 여부 사전 확인 권장)',
+        altOptions: [
+          {
+            badge: '대기 카페 1 (도보 1분 · 메인)',
+            name: '바카나루 (Baccanale / バカナル)',
+            detail: '하카타에키마에 3초메 · 미용실 바로 옆 골목의 유럽 빈티지 감성 로컬 카페 (핸드드립 커피·라떼·구움과자)',
+            gmap: 'https://www.google.com/maps/search/?api=1&query=Baccanale+Hakata+Ekimae'
+          },
+          {
+            badge: '대기 카페 2 (도보 4분 · 예비)',
+            name: '화이트 글래스 커피 (White Glass Coffee)',
+            detail: '바카나루 1/4 휴무·만석 시 대안 · 유리 온실과 초록 테라스가 어우러진 하카타역 앞 스페셜티 로스터리 카페',
+            gmap: 'https://www.google.com/maps/search/?api=1&query=White+Glass+Coffee+Fukuoka'
+          },
+          {
+            badge: '대기 카페 3 (도보 5분 · 예비)',
+            name: 'REC COFFEE 하카타 마루이점 (KITTE 6F)',
+            detail: '챔피언 바리스타의 스페셜티 커피 & 하카타역 앞 거리가 내려다보이는 통창 좌석 (쇼핑몰 내라 1/4 정상 영업)',
+            gmap: 'https://www.google.com/maps/search/?api=1&query=REC+COFFEE+Hakata+Marui'
+          }
+        ],
         alt: '일본 연초 1월 4일(월) 정상 영업일 · 점심 피크 시간(13:30~14:25)에 세팅을 마쳐 다음 식당 웨이팅도 자연스럽게 회피',
         rsvLinks: [
           { label: '💇‍♀️ GiseL 博多店 핫페퍼뷰티 예약 ↗', url: 'https://beauty.hotpepper.jp/slnH000501325/' }
@@ -1147,25 +1211,26 @@
         gmap: 'https://maps.app.goo.gl/KZivUqw2VLkfNQit7'
       },
       {
-        id: 'd3-4', day: 3, seq: 4, time: '14:30 ~ 15:10', tag: '📸 키레이 즉석사진 촬영',
-        title: '하카타역 / 텐진역 키레이(Ki-Re-i) 즉석 사진 부스 촬영',
-        lat: 33.5902, lng: 130.4005,
+        id: 'd3-4', day: 3, seq: 5, time: '14:45 ~ 15:40', tag: '📸 오호리 키레이&호수스냅',
+        title: '오호리 공원 키레이(Ki-Re-i) 즉석 사진 & 호수 가족 스냅 촬영',
+        lat: 33.5861, lng: 130.3764,
         isSpecial: true,
-        desc: '오호리 공원까지 멀리 왕복하지 않고 세팅 직후 하카타역(지하철 개찰구 부근·버스터미널 빌딩) 또는 공항선 5분 거리 텐진역(역 구내·파르코·돈키호테 인근) Ki-Re-i 부스에서 미백 보정 독사진을 촬영합니다.',
-        alt: '※ 현금 1,000엔 지폐 및 100엔 동전 지참 필수! 스마트폰 이미지 다운로드 QR/앱 연동 옵션 선택 추천',
+        desc: 'GiseL 세팅 직후 하카타역에서 지하철 공항선(6정거장, 약 11분) 또는 택시로 오호리 공원으로 직행! 밝은 낮 자연광 시간대에 키레이(Ki-Re-i) 부스 미백 보정 독사진을 찍고, 호수 다리·보트하우스·스타벅스 일대에서 4인 가족 야외 스냅 사진을 남깁니다.',
+        alt: '※ 키레이 부스용 1,000엔 지폐 및 100엔 동전 지참 필수! 촬영 후 오호리코엔역에서 공항선 2정거장(4분)으로 텐진역 이동',
         rsvLinks: [],
-        snsSummary: 'Z세대 필수 코스: "일본 미용실 세팅 직후 역사 내 Ki-Re-i 부스 미하다(피부보정) 모드로 인생 증명사진 촬영"',
-        ytUrl: 'https://www.youtube.com/results?search_query=%EC%9D%BC%EB%B3%B8+%ED%82%A4%EB%A0%88%EC%9D%B4+%EC%A6%9D%EB%AA%85%EC%82%AC%EC%A7%84+%ED%9B%84%EA%B5%AC%EC%98%A4%EC%B9%B4',
-        igUrl: 'https://www.instagram.com/explore/tags/%ED%82%A4%EB%A0%88%EC%9D%B4%EC%A6%9D%EB%AA%85%EC%82%AC%EC%A7%84/',
-        thUrl: 'https://www.threads.net/search?q=%ED%9B%84%EA%B5%AC%EC%98%A4%EC%B9%B4%20%ED%82%A4%EB%A0%88%EC%9D%B4%20%EC%A6%9D%EB%AA%85%EC%82%AC%EC%A7%84',
-        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%ED%9B%84%EA%B5%AC%EC%98%A4%EC%B9%B4+%ED%85%90%EC%A7%84+%ED%95%98%EC%B9%B4%ED%83%80+%ED%82%A4%EB%A0%88%EC%9D%B4+Ki-Re-i',
-        gmap: 'https://www.google.com/maps/search/?api=1&query=Ki-Re-i+Tenjin+Station+Fukuoka'
+        snsSummary: 'Z세대·가족 촬영 베스트: "오후 3시 전후 자연광이 가장 화사할 때 오호리 공원 키레이 부스 1인 컷 + 호수 스냅"',
+        ytUrl: 'https://www.youtube.com/results?search_query=%EC%98%A4%ED%98%B8%EB%A6%AC+%EA%B3%B5%EC%9B%90+%ED%82%A4%EB%A0%88%EC%9D%B4+%EC%A6%9D%EB%AA%85%EC%82%AC%EC%A7%84',
+        igUrl: 'https://www.instagram.com/explore/tags/%EC%98%A4%ED%98%B8%EB%A6%AC%EA%B3%B5%EC%9B%90%ED%82%A4%EB%A0%88%EC%9D%B4/',
+        thUrl: 'https://www.threads.net/search?q=%EC%98%A4%ED%98%B8%EB%A6%AC%EA%B3%B5%EC%9B%90%20%ED%82%A4%EB%A0%88%EC%9D%B4',
+        nvUrl: 'https://search.naver.com/search.naver?where=blog&query=%EC%98%A4%ED%98%B8%EB%A6%AC+%EA%B3%B5%EC%9B%90+%ED%82%A4%EB%A0%88%EC%9D%B4+Ki-Re-i',
+        gmap: 'https://www.google.com/maps/search/?api=1&query=Ohori+Park+Boathouse+Fukuoka'
       },
       {
-        id: 'd3-5', day: 3, seq: 5, time: '15:15 ~ 16:45', tag: '🍳 3끼 · 몬자야키',
+        id: 'd3-5',
+        econNote: '📊 [태오\'s 경제학 ⑧] 텐진 빅뱅 & 사철(私鐵) 비즈니스 모델: 서일본철도(니시테츠)가 재개발한 원후쿠오카 빌딩에서 철도 수송 수익과 복합몰 임대 수익을 결합한 일본 사철 경제를 확인해 보세요.', day: 3, seq: 6, time: '15:50 ~ 17:05', tag: '🍳 4끼 · 몬자야키',
         title: '타마토야 텐진 (원후쿠오카 빌딩 B1F 명란·떡 몬자야키)',
         lat: 33.5912, lng: 130.3986,
-        desc: '점심 피크 시간이 지난 오후 3시 15분경 텐진역 직결 원후쿠오카 빌딩 지하 1층에서 직원이 철판에 직접 구워주는 명란·떡·치즈 몬자야키(3끼)를 여유롭게 즐깁니다.',
+        desc: '오호리코엔역에서 공항선(4분)으로 텐진역 도착 후 원후쿠오카 빌딩 지하 1층에서 직원이 철판에 직접 구워주는 명란·떡·치즈 몬자야키(4끼)를 여유롭게 즐깁니다.',
         alt: '점심 피크(12~14시)를 피해 방문하므로 웨이팅 최소화 가능',
         rsvLinks: [],
         snsSummary: '2026 신상 핫플(구글 4.9): "텐진역 직결 원후쿠오카 B1F, 직원이 처음부터 끝까지 맛있게 구워줘 초보자도 걱정 없음"',
@@ -1176,10 +1241,10 @@
         gmap: 'https://www.google.com/maps/search/?api=1&query=%E6%9C%88%E5%B3%B6%E3%82%82%E3%82%93%E3%81%98%E3%82%83+%E3%81%9F%E3%81%BE%E3%81%A8%E3%82%84+%E5%A4%A9%E7%A5%9E'
       },
       {
-        id: 'd3-6', day: 3, seq: 6, time: '16:50 ~ 17:45', tag: '🍠 4끼 · 고구마&다이묘산책',
+        id: 'd3-6', day: 3, seq: 7, time: '17:10 ~ 18:05', tag: '🍠 5끼 · 고구마&다이묘산책',
         title: '미츠이모 타임 고구마 아이스크림 & 다이묘·텐진 야경 산책',
         lat: 33.5885, lng: 130.3965,
-        desc: '달콤한 꿀고구마 소프트아이스크림(4끼)을 손에 들고 다이묘 거리 편집숍과 해 질 녘 조명이 켜지는 텐진 거리를 걸으며 세팅된 헤어 기념사진을 남깁니다.',
+        desc: '달콤한 꿀고구마 소프트아이스크림(5끼)을 손에 들고 다이묘 거리 편집숍과 해 질 녘 조명이 켜지는 텐진 거리를 걸으며 세팅된 헤어 기념사진을 남깁니다.',
         alt: '다이묘 거리에서 바로 도보 3분 거리 마에다야 다이묘점으로 이동',
         rsvLinks: [],
         snsSummary: '쇼츠·릴스 디저트: "따뜻한 군고구마 페이스트 위에 진한 소프트아이스크림이 올라간 단짠·온냉 조합"',
@@ -1190,10 +1255,10 @@
         gmap: 'https://www.google.com/maps/search/?api=1&query=Mitsuimo+Time+Fukuoka'
       },
       {
-        id: 'd3-7', day: 3, seq: 7, time: '18:00 ~ 19:45', tag: '🍲 5~6끼 · 필수예약 모츠나베',
+        id: 'd3-7', day: 3, seq: 8, time: '18:15 ~ 19:50', tag: '🍲 6~7끼 · 필수예약 모츠나베',
         title: '하카타 모츠나베 마에다야 (된장 곱창전골 5끼 + 짬뽕·죽 6끼)',
         lat: 33.5882, lng: 130.3945,
-        desc: '오호리 공원 왕복 없이 다이묘 산책 직후 바로 도보 3분 거리 마에다야에서 진한 미소(된장) 모츠나베(5끼)와 짬뽕면·계란죽(6끼)을 즐깁니다. (사전 웹예약 필수)',
+        desc: '오호리 공원 왕복 없이 다이묘 산책 직후 바로 도보 3분 거리 마에다야에서 진한 미소(된장) 모츠나베(6끼)와 짬뽕면·계란죽(7끼)을 즐깁니다. (사전 웹예약 필수)',
         alt: '다이묘점·하카타점·총본점 중 예약 가능한 지점 선택',
         rsvLinks: [
           { label: '📅 마에다야 다이묘점 예약 ↗', url: 'https://www.hotpepper.jp/strJ001062417/' },
@@ -1207,10 +1272,11 @@
         gmap: 'https://www.google.com/maps/search/?api=1&query=%E5%8D%9A%E5%A4%9A%E3%82%82%E3%81%A4%E9%8D%8B+%E5%89%8D%E7%94%B0%E5%B1%8B+%E5%A4%A7%E5%90%8D%E5%BA%97'
       },
       {
-        id: 'd3-8', day: 3, seq: 8, time: '20:05 ~ 21:45', tag: '🛒 7~8끼 · 마트야식&대욕장',
+        id: 'd3-8',
+        econNote: '📊 [태오\'s 경제학 ⑨] 마감 할인(Dynamic Pricing) & 현금주의: 저녁 8시 이후 신선식품 폐기 손실을 줄이는 실시간 동적 가격책정과 현금 전용 대형마트의 초저가 원가 구조를 체험해 보세요.', day: 3, seq: 9, time: '20:05 ~ 21:45', tag: '🛒 8~9끼 · 마트야식&대욕장',
         title: '하카타 요도바시 로피아 마트 쇼핑 · 야식(7끼) & 푸딩(8끼)',
         lat: 33.5881, lng: 130.4215,
-        desc: '텐진역에서 공항선 한 번(5분)으로 하카타역에 복귀해 요도바시 4층 로피아 마트에서 마감 할인 초밥·가라아게·딸기(7끼)와 홋카이도 생크림 푸딩(8끼)을 사서 대욕장 휴식 후 귀국 짐을 정리합니다.',
+        desc: '텐진역에서 공항선 한 번(5분)으로 하카타역에 복귀해 요도바시 4층 로피아 마트에서 마감 할인 초밥·가라아게·딸기(8끼)와 홋카이도 생크림 푸딩(9끼)을 사서 대욕장 휴식 후 귀국 짐을 정리합니다.',
         alt: '※ 로피아 마트는 현금 결제만 가능하므로 엔화 지폐 준비 필수!',
         rsvLinks: [],
         snsSummary: '스레드·블로그 가성비 끝판왕: "밤 8시 이후 마감 할인 스시·가라아게·와규 도시락 퀄리티가 압도적(현금 전용)"',
@@ -1237,7 +1303,8 @@
         gmap: 'https://www.google.com/maps/search/?api=1&query=%E6%A5%B5%E5%91%B3%E3%82%84+%E5%8D%9A%E5%A4%9A%E5%BA%97'
       },
       {
-        id: 'd4-2', day: 4, seq: 2, time: '12:05 ~ 13:05', tag: '🍜 2끼 · 면요리스트릿',
+        id: 'd4-2',
+        econNote: '📊 [태오\'s 경제학 ⑩] 집적의 경제(Agglomeration Economy): 경쟁 라멘집 10여 곳이 한 층에 모여 오히려 유동인구와 전체 시장 파이를 키우는 집적 효과와 메뉴·가격 차별화를 비교해 보세요.', day: 4, seq: 2, time: '12:05 ~ 13:05', tag: '🍜 2끼 · 면요리스트릿',
         title: '하카타 멘카이도 면요리 스트릿 (데이토스 2F 라멘 거리 구경 & 2끼)',
         lat: 33.5896, lng: 130.4214,
         isSpecial: true,
@@ -1274,7 +1341,8 @@
         gmap: 'https://www.google.com/maps/search/?api=1&query=%E5%A6%82%E6%B0%B4%E5%BA%B5+%E5%8D%9A%E5%A4%9A%E9%A7%85%E5%89%8D%E6%9C%AC%E5%BA%97'
       },
       {
-        id: 'd4-4', day: 4, seq: 4, time: '14:30 ~ 17:20', tag: '🍦 4~5끼 · 공항 미식&출국',
+        id: 'd4-4',
+        econNote: '📊 [태오\'s 경제학 ⑪] 면세·관세와 지불용의가격(WTP): 소비세(10%) 면제 구조와 출국 직전 관광객의 가격 비탄력성을 활용한 공항 면세구역 리테일 가격 책정을 살펴보세요.', day: 4, seq: 4, time: '14:30 ~ 17:20', tag: '🍦 4~5끼 · 공항 미식&출국',
         title: '호텔 짐 픽업 → 후쿠오카 공항 이동 · 크레미아(4끼) & 공항 라멘(5끼)',
         lat: 33.5848, lng: 130.4488,
         desc: '14:30 호텔에서 짐을 찾아 공항 국제선 터미널로 이동합니다. 출국 수속 후 면세구역에서 크레미아 소프트 아이스크림(4끼)과 마지막 돈코츠 라멘(5끼)을 즐기고 17:20 비행기로 귀국합니다.',
@@ -1322,7 +1390,7 @@
     function renderVectorGIS(filterDay = 'all') {
       const box = document.getElementById('vectorBox');
       const minLat = 33.5815, maxLat = 33.5975;
-      const minLng = 130.3910, maxLng = 130.4540;
+      const minLng = 130.3710, maxLng = 130.4540;
       const W = 800, H = 460;
 
       const proj = (lat, lng) => {
@@ -1356,6 +1424,7 @@
         `;
       });
 
+      const [ox, oy] = proj(33.5861, 130.3764);
       const [tx, ty] = proj(33.5900, 130.3995);
       const [nx, ny] = proj(33.5930, 130.4065);
       const [hx, hy] = proj(33.5898, 130.4207);
@@ -1366,7 +1435,7 @@
           <rect width="${W}" height="${H}" fill="#eef4fa" />
           <path d="M ${nx - 18} 0 L ${nx + 12} ${H}" stroke="#bae6fd" stroke-width="18" fill="none" />
           <line x1="${tx - 30}" y1="${ty - 20}" x2="${ax + 20}" y2="${ay - 25}" stroke="#cbd5e1" stroke-width="4" stroke-dasharray="6,4" />
-          <text x="${tx}" y="${ty - 24}" text-anchor="middle" fill="#475569" font-size="13" font-weight="800">텐진·다이묘</text>
+          <ellipse cx="${ox}" cy="${oy}" rx="32" ry="22" fill="#bae6fd" stroke="#7dd3fc" stroke-width="2" /><text x="${ox}" y="${oy + 36}" text-anchor="middle" fill="#475569" font-size="12" font-weight="700">오호리 공원</text><text x="${tx}" y="${ty - 24}" text-anchor="middle" fill="#475569" font-size="13" font-weight="800">텐진·다이묘</text>
           <text x="${nx}" y="${ny - 26}" text-anchor="middle" fill="#475569" font-size="12" font-weight="700">나카스·캐널시티</text>
           <text x="${hx}" y="${hy - 26}" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">하카타역 (Hakata)</text>
           <text x="${ax}" y="${ay + 26}" text-anchor="middle" fill="#475569" font-size="12" font-weight="700">후쿠오카 공항</text>
@@ -1542,7 +1611,7 @@
       const titles = {
         1: '1일차 · 1/2(토) 10:10 출발 · 7끼 + 야경·신년쇼핑 산책',
         2: '2일차 · 1/3(일) 텐진 → 아뮤플라자 옥상전망대 · 8끼 + 공원·쇼핑 산책',
-        3: '3일차 · 1/4(월) 장어 → 13:30 GiseL 헤어 · 키레이 · 몬자 · 모츠나베 · 로피아 (8끼)',
+        3: '3일차 · 1/4(월) 코메다 모닝 → 장어 → 13:30 GiseL 헤어 → 오호리 공원 사진 · 몬자 · 모츠나베 · 로피아 (9끼)',
         4: '4일차 · 1/5(화) 17:20 출국 · 함바그·하카타 멘카이도·공항 5끼'
       };
 
@@ -1573,6 +1642,7 @@
             </div>
             <div class="card-desc">${s.desc}</div>
             ${s.splitNote ? `<div class="split-box">${s.splitNote}</div>` : ''}
+            ${s.econNote ? `<div class="econ-box">${s.econNote}</div>` : ''}
             ${renderRsvHtml(s)}
             ${renderAltOptionsHtml(s)}
             <div class="alt-box">🔄 <strong>동선·대안 팁:</strong> ${s.alt}</div>
@@ -1641,6 +1711,14 @@
         splitEl.innerHTML = item.splitNote;
       } else {
         splitEl.style.display = 'none';
+      }
+
+      const econEl = document.getElementById('sEcon');
+      if (item.econNote) {
+        econEl.style.display = 'block';
+        econEl.innerHTML = item.econNote;
+      } else {
+        econEl.style.display = 'none';
       }
 
       document.getElementById('sRsv').innerHTML = (item.rsvLinks || []).map(r => `<a class="rsv-btn" href="${r.url}" target="_blank" rel="noopener">${r.label}</a>`).join('');
